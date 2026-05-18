@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .highlight {
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        .note {
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .button {
+            background-color: #007bff;
+            color: #ffffff;
+            display: inline-block;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Bonjour {{candidateName}},</h2>
+    <p>Vous avez été invité à participer à l'évaluation : <strong>{{campaignName}}</strong>.</p>
+
+    <div class="info-box">
+        <p><strong>Date du test :</strong> {{startDate}}</p>
+        <p><strong>Temps restant :</strong> <span class="highlight">{{timeUntilTest}}</span></p>
+        <p class="note">Temps calculé au moment de l'envoi de cet email : {{calculatedAt}}.</p>
+    </div>
+
+    <p>Vous pouvez accéder au test via le bouton ci-dessous dès qu'il sera disponible :</p>
+    <a href="{{actionUrl}}" class="button">
+        Accéder à mon espace
+    </a>
+
+    <p>Cordialement,<br>L'équipe de {{companyName}}</p>
+</body>
+</html>
