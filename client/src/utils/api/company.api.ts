@@ -4,6 +4,8 @@ import type { PaginationMeta } from '@utils/models'
 
 // ─── Search params ────────────────────────────────────────────────────────────
 
+// Filtres/envoyes en query string pour la liste paginee des entreprises.
+// Exemple: /company?pageNumber=1&pageSize=10&search=test
 export interface CompanySearchParams {
   pageNumber?: number
   pageSize?: number
@@ -15,6 +17,7 @@ export interface CompanySearchParams {
 
 // ─── Payloads ─────────────────────────────────────────────────────────────────
 
+// Donnees envoyees pour creer une entreprise directement depuis l'admin.
 export interface CreateCompanyPayload {
   name: string
   description?: string
@@ -27,12 +30,16 @@ export interface CreateCompanyPayload {
   requesterEmail?: string
 }
 
+// Donnees envoyees pour modifier une entreprise.
+// extends CreateCompanyPayload = on reprend les champs de creation,
+// puis on ajoute des options propres a la modification/configuration.
 export interface UpdateCompanyPayload extends CreateCompanyPayload {
   allowTabSwitch?: boolean
   defaultMaxAttempts?: number
   inviteEmails?: boolean
 }
 
+// Donnees envoyees par une personne qui demande l'inscription de son entreprise.
 export interface CompanyRequestPayload {
   name: string
   requesterName: string
@@ -45,6 +52,7 @@ export interface CompanyRequestPayload {
 
 // ─── Error helper ─────────────────────────────────────────────────────────────
 
+// Helper commun du fichier: transforme une erreur Axios/backend en string.
 function extractError(err: unknown, fallback: string): string {
   const e = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -55,6 +63,12 @@ function extractError(err: unknown, fallback: string): string {
 
 // ─── API functions ────────────────────────────────────────────────────────────
 
+/**
+ * Charge une page d'entreprises.
+ *
+ * Les donnees sont dans res.data, mais la pagination est stockee dans les
+ * headers x-pagination-*. Le store pagine a besoin de ces meta pour next/prev.
+ */
 export async function getCompaniesApi(params: CompanySearchParams) {
   try {
     const res = await http.get<Company[]>('/company', { params })
@@ -70,6 +84,7 @@ export async function getCompaniesApi(params: CompanySearchParams) {
   }
 }
 
+/** Charge une entreprise par son id. */
 export async function getCompanyByIdApi(id: string) {
   try {
     const res = await http.get<Company>(`/company/${id}`)
@@ -79,6 +94,7 @@ export async function getCompanyByIdApi(id: string) {
   }
 }
 
+/** Cree une entreprise directement. */
 export async function createCompanyApi(payload: CreateCompanyPayload) {
   try {
     const res = await http.post<Company>('/company', payload)
@@ -88,6 +104,7 @@ export async function createCompanyApi(payload: CreateCompanyPayload) {
   }
 }
 
+/** Soumet une demande de creation d'entreprise. */
 export async function submitCompanyRequestApi(payload: CompanyRequestPayload) {
   try {
     const res = await http.post<Company>('/company/request', payload)
@@ -97,6 +114,11 @@ export async function submitCompanyRequestApi(payload: CompanyRequestPayload) {
   }
 }
 
+/**
+ * Charge les demandes d'entreprise.
+ *
+ * Si status est fourni, il est envoye en query string; sinon aucun filtre.
+ */
 export async function getCompanyRequestsApi(status?: string) {
   try {
     const res = await http.get<Company[]>('/company/requests', {
@@ -108,6 +130,7 @@ export async function getCompanyRequestsApi(status?: string) {
   }
 }
 
+/** Approuve une demande d'entreprise. */
 export async function approveCompanyRequestApi(id: number) {
   try {
     const res = await http.patch<Company>(`/company/${id}/approve`, {})
@@ -117,6 +140,7 @@ export async function approveCompanyRequestApi(id: number) {
   }
 }
 
+/** Rejette une demande d'entreprise avec une raison. */
 export async function rejectCompanyRequestApi(id: number, reason: string) {
   try {
     const res = await http.patch<Company>(`/company/${id}/reject`, { reason })
@@ -126,6 +150,7 @@ export async function rejectCompanyRequestApi(id: number, reason: string) {
   }
 }
 
+/** Met a jour une entreprise existante. */
 export async function updateCompanyApi(id: number, payload: UpdateCompanyPayload) {
   try {
     const res = await http.put<Company>(`/company/${id}`, payload)
@@ -135,6 +160,7 @@ export async function updateCompanyApi(id: number, payload: UpdateCompanyPayload
   }
 }
 
+/** Supprime/desactive une entreprise. */
 export async function deleteCompanyApi(id: number) {
   try {
     await http.delete(`/company/${id}`)
@@ -147,8 +173,11 @@ export async function deleteCompanyApi(id: number) {
 // ─── Upload helpers ───────────────────────────────────────────────────────────
 
 /**
- * Upload any image file to Cloudinary via the generic upload endpoint.
- * Returns the secure Cloudinary URL.
+ * Envoie une image via l'endpoint upload generique.
+ *
+ * Technique:
+ * FormData est obligatoire pour envoyer un fichier avec multipart/form-data.
+ * Le backend retourne ensuite une URL securisee utilisable dans l'interface.
  */
 export async function uploadImageApi(file: File) {
   const formData = new FormData()
@@ -164,8 +193,11 @@ export async function uploadImageApi(file: File) {
 }
 
 /**
- * Update only the logo of a company — uploads directly to the company logo endpoint.
- * Returns the new secure Cloudinary URL.
+ * Met a jour uniquement le logo d'une entreprise.
+ *
+ * Difference avec uploadImageApi:
+ * ici le fichier est envoye directement a la route metier company/:id/logo,
+ * donc le backend sait quelle entreprise modifier.
  */
 export async function updateCompanyLogoApi(id: number, file: File) {
   const formData = new FormData()
@@ -180,6 +212,7 @@ export async function updateCompanyLogoApi(id: number, file: File) {
   }
 }
 
+/** Charge l'entreprise associee a l'utilisateur connecte. */
 export async function getMyCompanyApi() {
   try {
     const res = await http.get<Company>('/company/my')

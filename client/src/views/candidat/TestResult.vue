@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\candidat\TestResult.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6 max-w-2xl mx-auto">
 
     <!-- Loading skeleton -->
@@ -140,6 +141,30 @@
           {{ t('testResult.unlimitedAttempts') }}
         </p>
 
+      </div>
+
+      <!-- Anti-cheat report -->
+      <div
+        v-if="showAntiCheatSummary"
+        :class="blockedByTabSwitch
+          ? 'border-amber-200/80 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-300'
+          : 'border-border bg-slate-50 text-slate-700 dark:bg-muted/10 dark:text-slate-300'"
+        class="rounded-xl border px-4 py-3 flex items-start gap-3"
+      >
+        <AlertTriangle
+          :class="blockedByTabSwitch ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground'"
+          class="mt-0.5 h-4 w-4 shrink-0"
+        />
+        <div class="space-y-1">
+          <p class="text-sm font-semibold">{{ t('testResult.antiCheat') }}</p>
+          <p class="text-xs leading-relaxed">
+            {{
+              blockedByTabSwitch
+                ? t('testResult.blockedByTabSwitch', { count: tabSwitchCount })
+                : t('testResult.tabSwitchCount', { count: tabSwitchCount })
+            }}
+          </p>
+        </div>
       </div>
 
       <!-- AI Feedback -->
@@ -286,6 +311,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useLocale } from '@/composables/useLocale'
@@ -338,6 +364,13 @@ const themeScores = computed<Record<string, number> | null>(() => {
   if (!raw || typeof raw !== 'object') return null
   return raw
 })
+
+const tabSwitchCount = computed(() => result.value?.tabSwitchCount ?? 0)
+const blockedByTabSwitch = computed(() =>
+  terminationReason.value === 'TabSwitchLimit'
+  || (result.value?.status === 'Abandoned' && tabSwitchCount.value > 0)
+)
+const showAntiCheatSummary = computed(() => blockedByTabSwitch.value || tabSwitchCount.value > 0)
 
 onMounted(async () => {
   // Read termination reason from sessionStorage (written by TestTaking)

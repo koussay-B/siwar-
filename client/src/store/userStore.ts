@@ -10,17 +10,19 @@ import {
 import { usePaginatedResource } from './core/usePaginatedResource'
 import { useSingleResource }    from './core/useSingleResource'
 
+// Store Pinia qui gere les utilisateurs: liste paginee + detail d'un utilisateur.
 export const useUserStore = defineStore('users', () => {
-  // ── Paginated list ───────────────────────────────────────────────────────
+  // Liste paginee des utilisateurs, avec filtres UserSearchParams.
   const list = usePaginatedResource<UserListItem, UserSearchParams>(getUsersApi)
 
-  // ── Single entity ────────────────────────────────────────────────────────
+  // Detail d'un utilisateur unique charge par id.
   const single = useSingleResource<UserListItem, string>(getUserByIdApi)
 
-  // ── Mutations ────────────────────────────────────────────────────────────
-
   /**
-   * Invite a new user. Busts the list cache so the next fetch is fresh.
+   * Invite un nouvel utilisateur.
+   *
+   * Apres succes, list.reset() vide le cache pour que la prochaine liste
+   * contienne l'utilisateur nouvellement invite.
    */
   async function inviteUser(payload: InviteUserPayload) {
     const result = await inviteUserApi(payload)
@@ -30,6 +32,12 @@ export const useUserStore = defineStore('users', () => {
     return result
   }
 
+  /**
+   * Retire un utilisateur de la page courante sans refaire un appel API.
+   *
+   * Cette technique est utile apres une suppression: l'interface se met a jour
+   * immediatement, et totalCount est ajuste localement.
+   */
   function removeFromCurrentPage(id: number) {
     const current = list.state.value
     if (current.status !== 'data') return
@@ -55,13 +63,14 @@ export const useUserStore = defineStore('users', () => {
     }
   }
 
+  /** Remet a zero la liste et le detail utilisateur. */
   function resetAll() {
     list.reset()
     single.reset()
   }
 
   return {
-    // ── list namespace ───────────────────────────────────────────────────
+    // Namespace de liste paginee.
     list: {
       state:        list.state,
       isLoading:    list.isLoading,
@@ -80,7 +89,7 @@ export const useUserStore = defineStore('users', () => {
       reset:        list.reset,
     },
 
-    // ── single namespace ─────────────────────────────────────────────────
+    // Namespace de detail utilisateur.
     single: {
       state:        single.state,
       currentId:    single.currentId,
@@ -95,7 +104,7 @@ export const useUserStore = defineStore('users', () => {
       reset:        single.reset,
     },
 
-    // ── mutations ────────────────────────────────────────────────────────
+    // Actions metier exposees aux composants.
     inviteUser,
     resetAll,
   }

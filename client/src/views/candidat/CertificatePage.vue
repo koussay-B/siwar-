@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getCertificateByCodeApi, type CertificateItem } from '@/utils/api/certificate.api'
@@ -45,6 +46,7 @@ async function copyLink() {
 </script>
 
 <template>
+  <!-- Vue de page: .\client\src\views\candidat\CertificatePage.vue. Le template decrit l'ecran affiche par la route. -->
   <!-- Google Fonts loaded once -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />

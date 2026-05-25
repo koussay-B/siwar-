@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\AiModel.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.ComponentModel.DataAnnotations;
 
 namespace api.data.Entities

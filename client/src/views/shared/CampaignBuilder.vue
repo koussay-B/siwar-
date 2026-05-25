@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\shared\CampaignBuilder.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6 pb-10">
 
     <!-- ══ SUCCESS STATE ══════════════════════════════════════════════ -->
@@ -404,6 +405,10 @@
             <CircleAlert class="w-3.5 h-3.5 shrink-0" />
             {{ t('campaignBuilder.noQuestionnairesWarning') }}
           </div>
+
+          <p v-if="errors.questionnaires" class="text-xs text-red-500 flex items-center gap-1.5">
+            <CircleAlert class="w-3.5 h-3.5" /> {{ errors.questionnaires }}
+          </p>
 
           <!-- Add questionnaire row -->
           <div class="flex gap-2">
@@ -1173,6 +1178,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { Input } from '@/components/ui/input'
@@ -1418,10 +1424,10 @@ watch(() => form.value.availableFrom, (newStart) => {
 })
 
 // ── Validation ─────────────────────────────────────────────────────────────
-const errors = ref({ name: '', availableFrom: '', availableUntil: '' })
+const errors = ref({ name: '', availableFrom: '', availableUntil: '', questionnaires: '' })
 
 function clearErrors() {
-  errors.value = { name: '', availableFrom: '', availableUntil: '' }
+  errors.value = { name: '', availableFrom: '', availableUntil: '', questionnaires: '' }
 }
 
 const getNowLocal = () => {
@@ -1463,6 +1469,15 @@ function validateStep(step: number): boolean {
 
   }
   return valid
+}
+
+function validateQuestionnaires(): boolean {
+  if (campaignQuestionnaires.value.length > 0) return true
+
+  errors.value.questionnaires = t('campaignBuilder.campaignQuestionnaireRequired')
+  currentStep.value = 1
+  saveDialogOpen.value = false
+  return false
 }
 
 // ── Questionnaires (loaded from API) ───────────────────────────────────────
@@ -1550,6 +1565,15 @@ const campaignQuestionnaires = ref<LocalCQ[]>([])
 const addQId    = ref('')
 const addQLabel = ref('')
 
+function buildCampaignQuestionnairesPayload() {
+  return campaignQuestionnaires.value.map((cq, index) => ({
+    questionnaireId: cq.questionnaireId,
+    label:           cq.label || null,
+    isRequired:      cq.isRequired,
+    order:           index + 1,
+  }))
+}
+
 // Watch questionnaire selection → auto-load its settings into form steps 2 & 3
 
 const availableQuestionnaires = computed(() => {
@@ -1571,6 +1595,7 @@ async function appendQuestionnaire() {
   } else {
     campaignQuestionnaires.value.push({ id: 0, questionnaireId: qId, questionnaireTitle: q.title, label: addQLabel.value, isRequired: true })
   }
+  errors.value.questionnaires = ''
   addQId.value    = ''
   addQLabel.value = ''
 }
@@ -1695,6 +1720,7 @@ function nextStep() {
 
 async function saveDraft() {
   if (!validateStep(0)) return
+  if (!validateQuestionnaires()) return
   isSaving.value = true
   try {
     const draftPayload = {
@@ -1722,6 +1748,7 @@ async function saveDraft() {
       showResultsImmediately:          form.value.showResultsImmediately,
       showQuestionScore:               form.value.showQuestionScore,
       showCorrectAfterEach:            form.value.showCorrectAfterEach,
+      campaignQuestionnaires:          buildCampaignQuestionnairesPayload(),
     }
     if (props.isEdit && editCampaignId.value) {
       await updateCampaignApi(editCampaignId.value, draftPayload)
@@ -1749,6 +1776,7 @@ async function submit() {
     saveDialogOpen.value = false
     return
   }
+  if (!validateQuestionnaires()) return
   isSaving.value = true
   try {
     const payload = {
@@ -1776,6 +1804,7 @@ async function submit() {
       showResultsImmediately:          form.value.showResultsImmediately,
       showQuestionScore:               form.value.showQuestionScore,
       showCorrectAfterEach:            form.value.showCorrectAfterEach,
+      campaignQuestionnaires:          props.isEdit ? undefined : buildCampaignQuestionnairesPayload(),
     }
 
     const { data, error: apiErr } = props.isEdit && editCampaignId.value
@@ -1783,24 +1812,20 @@ async function submit() {
       : await createCampaignApi(payload)
 
     if (apiErr || !data) {
-      errors.value.name = apiErr ?? t('campaignBuilder.errorCreate')
-      currentStep.value = 0
+      const message = apiErr ?? t('campaignBuilder.errorCreate')
+      if (message.toLowerCase().includes('questionnaire')) {
+        errors.value.questionnaires = message
+        currentStep.value = 1
+      } else {
+        errors.value.name = message
+        currentStep.value = 0
+      }
       return
     }
 
     if (props.isEdit) {
       router.push(testsRoute.value)
       return
-    }
-
-    // Attach questionnaires after creation (create mode only)
-    for (const cq of campaignQuestionnaires.value) {
-      if (!cq) continue
-      await addCampaignQuestionnaireApi(data.id, {
-        questionnaireId: cq.questionnaireId,
-        label:           cq.label || null,
-        isRequired:      cq.isRequired,
-      })
     }
 
     createdCampaignId.value = data.id

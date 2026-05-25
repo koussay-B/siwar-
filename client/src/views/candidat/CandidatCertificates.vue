@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\candidat\CandidatCertificates.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- Header -->
@@ -118,6 +119,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import EmptyData from '@/components/common/EmptyData.vue'

@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin-company\Settings.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-8 max-w-5xl">
 
     <!-- ── Company Logo Dialog ──────────────────────────────────────────── -->
@@ -227,6 +228,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, reactive, computed, onMounted } from 'vue'
 import { DialogRoot, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogDescription, DialogClose } from 'reka-ui'
 import { Input } from '@/components/ui/input'

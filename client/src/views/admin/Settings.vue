@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin\Settings.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-8 max-w-5xl">
     <!-- Header -->
     <div>
@@ -9,7 +10,7 @@
     <MyAccountSection @saved="toast" />
 
     
-    <!-- ── Registration ─────────────────────────────────────────────────── -->
+    <!-- ── Configuration ─────────────────────────────────────────────────── -->
     <div class="rounded-2xl border border-border/60 bg-slate-50 shadow-sm overflow-hidden">
       <div class="px-6 py-4 border-b border-border/40 bg-slate-50">
         <h2 class="text-lg font-semibold text-slate-800 uppercase tracking-wider text-foreground">{{ t('settings.registration') }}</h2>
@@ -422,6 +423,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { Input } from '@/components/ui/input'

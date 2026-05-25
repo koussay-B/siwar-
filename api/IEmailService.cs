@@ -1,3 +1,6 @@
+// Fichier backend: .\api\IEmailService.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.services;
 
 public interface IEmailService

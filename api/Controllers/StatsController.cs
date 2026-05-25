@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\StatsController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data;
 using api.data.Entities;
 using api.data.Repositories;
@@ -17,6 +20,7 @@ namespace api.Controllers
         private readonly IRepositoryWrapper _repo = repo;
         private readonly PresenceTracker _tracker = presenceTracker;
         private readonly IRealtimeService _realtimeService = realtimeService;
+        private IQueryable<CandidateAttempt> ActiveAttempts => _db.CandidateAttempts.Where(a => a.Enable);
 
         // ── GET /api/stats/admin ─────────────────────────────────────────────
         [HttpGet("admin")]
@@ -32,26 +36,22 @@ namespace api.Controllers
             foreach (var r in new[] { "Admin", "CompanyAdmin", "Formateur", "Condidat" })
                 roleDistribution[r] = (await _repo.UserManager.GetUsersInRoleAsync(r)).Count;
 
-            var totalAttempts = await _db.CandidateAttempts.CountAsync();
-            var statusCounts = await _db.CandidateAttempts
-                .GroupBy(a => a.Status)
-                .Select(g => new { Status = g.Key, Count = g.Count() })
-                .ToListAsync();
-
+            var totalAttempts = await ActiveAttempts.CountAsync();
+            var now = DateTime.UtcNow;
             var attemptStatusCounts = new
             {
-                submitted  = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.Submitted)?.Count ?? 0,
-                inProgress = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.InProgress)?.Count ?? 0,
-                timedOut   = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.TimedOut)?.Count ?? 0,
-                abandoned  = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.Abandoned)?.Count ?? 0,
+                submitted  = await ActiveAttempts.CountAsync(a => a.Status == AttemptStatus.Submitted),
+                inProgress = await ActiveAttempts.CountAsync(a => a.Status == AttemptStatus.InProgress && (!a.ExpiresAt.HasValue || a.ExpiresAt > now)),
+                timedOut   = await ActiveAttempts.CountAsync(a => a.Status == AttemptStatus.TimedOut || (a.Status == AttemptStatus.InProgress && a.ExpiresAt.HasValue && a.ExpiresAt <= now)),
+                abandoned  = await ActiveAttempts.CountAsync(a => a.Status == AttemptStatus.Abandoned),
             };
 
             var totalSubmitted = attemptStatusCounts.submitted;
             var avgPassRate = totalSubmitted > 0
-                ? Math.Round((double)await _db.CandidateAttempts.CountAsync(a => a.Status == AttemptStatus.Submitted && a.Passed) / totalSubmitted * 100, 1)
+                ? Math.Round((double)await ActiveAttempts.CountAsync(a => a.Status == AttemptStatus.Submitted && a.Passed) / totalSubmitted * 100, 1)
                 : 0.0;
             var avgScore = totalSubmitted > 0
-                ? Math.Round(await _db.CandidateAttempts
+                ? Math.Round(await ActiveAttempts
                     .Where(a => a.Status == AttemptStatus.Submitted && a.MaxPossibleScore > 0)
                     .AverageAsync(a => (double)a.RawScore / (double)a.MaxPossibleScore * 100), 1)
                 : 0.0;
@@ -60,7 +60,7 @@ namespace api.Controllers
 
             //  Fetch en mémoire (une seule requête SQL simple)
 var rawCampaigns = await _db.Campaigns
-    .Where(c => c.Enable && c.CompanyId != null)
+    .Where(c => c.Enable)
     .Include(c => c.Company)
     .Select(c => new
     {
@@ -134,7 +134,7 @@ var passRates = rawCampaigns
                 .Take(10)
                 .ToList();
 
-            var recentActivity = await _db.CandidateAttempts
+            var recentActivity = await ActiveAttempts
                 .Where(a => a.Status == AttemptStatus.Submitted)
                 .OrderByDescending(a => a.SubmittedAt)
                 .Take(10)
@@ -152,7 +152,7 @@ var passRates = rawCampaigns
 
             // Attempt trend last 90 days (filled with zeros)
             var since = DateTime.UtcNow.AddDays(-89).Date; // Last 90 days including today
-            var rawTrend = await _db.CandidateAttempts
+            var rawTrend = await ActiveAttempts
                 .Where(a => a.StartedAt >= since)
                 .GroupBy(a => a.StartedAt.Date)
                 .OrderBy(g => g.Key)
@@ -231,7 +231,7 @@ var passRates = rawCampaigns
             var uid = caller.Id;
 
             // All attempts this candidate has made
-            var allAttempts = await _db.CandidateAttempts
+            var allAttempts = await ActiveAttempts
                 .Where(a => a.CandidateId == uid)
                 .Include(a => a.Campaign)
                 .ToListAsync();
@@ -315,7 +315,6 @@ var passRates = rawCampaigns
                 .Where(c => c.CreatedById == uid && c.Enable)
                 .ToListAsync();
             var activeCamps     = myCampaigns.Count(c => c.Status == CampaignStatus.Active);
-            var totalCandidates = myCampaigns.Sum(c => c.InvitedCount);
 
             // Questionnaires this formateur created
             var totalQuestionnaires = await _db.Questionnaires
@@ -323,34 +322,32 @@ var passRates = rawCampaigns
 
             // Attempts on this company's campaigns (expanded scope for better UX)
             var cid = caller.CompanyId ?? 0;
-            
-            var statusCounts = await _db.CandidateAttempts
-                .Where(a => a.Candidate!.CompanyId == cid)
-                .GroupBy(a => a.Status)
-                .Select(g => new { Status = g.Key, Count = g.Count() })
-                .ToListAsync();
 
+            var companyCandidates = await _repo.UserManager.GetUsersInRoleAsync("Condidat");
+            var totalCandidates = companyCandidates.Count(u => u.CompanyId == cid);
+            
+            var now = DateTime.UtcNow;
             var attemptStatusCounts = new
             {
-                submitted  = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.Submitted)?.Count ?? 0,
-                inProgress = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.InProgress)?.Count ?? 0,
-                timedOut   = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.TimedOut)?.Count ?? 0,
-                abandoned  = statusCounts.FirstOrDefault(x => x.Status == AttemptStatus.Abandoned)?.Count ?? 0,
+                submitted  = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted),
+                inProgress = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.InProgress && (!a.ExpiresAt.HasValue || a.ExpiresAt > now)),
+                timedOut   = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && (a.Status == AttemptStatus.TimedOut || (a.Status == AttemptStatus.InProgress && a.ExpiresAt.HasValue && a.ExpiresAt <= now))),
+                abandoned  = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Abandoned),
             };
 
             var submittedCount = attemptStatusCounts.submitted;
             var passRate = submittedCount > 0
-                ? Math.Round((double)await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed) / submittedCount * 100, 1)
+                ? Math.Round((double)await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed) / submittedCount * 100, 1)
                 : 0.0;
 
             var avgScore = submittedCount > 0
-                ? Math.Round(await _db.CandidateAttempts
+                ? Math.Round(await ActiveAttempts
                     .Where(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.MaxPossibleScore > 0)
                     .AverageAsync(a => (double)a.RawScore / (double)a.MaxPossibleScore * 100), 1)
                 : 0.0;
 
             var since = DateTime.UtcNow.AddDays(-89).Date;
-            var rawTrend = await _db.CandidateAttempts
+            var rawTrend = await ActiveAttempts
                 .Where(a => a.Candidate!.CompanyId == cid && a.StartedAt >= since)
                 .GroupBy(a => a.StartedAt.Date)
                 .OrderBy(g => g.Key)
@@ -405,8 +402,8 @@ var passRates = rawCampaigns
                 passRateByCampaign,
                 passFailRatio = new
                 {
-                    passed = await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed),
-                    failed = await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && !a.Passed),
+                    passed = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed),
+                    failed = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && !a.Passed),
                 },
                 onlineUsersCount = companyOnlineCount,
             });
@@ -429,33 +426,28 @@ var passRates = rawCampaigns
             var activeCamps = await _db.Campaigns
                 .CountAsync(c => c.CompanyId == cid && c.Enable && c.Status == CampaignStatus.Active);
 
-            var statusLine = await _db.CandidateAttempts
-                .Where(a => a.Candidate!.CompanyId == cid)
-                .GroupBy(a => a.Status)
-                .Select(g => new { Status = g.Key, Count = g.Count() })
-                .ToListAsync();
-
+            var now = DateTime.UtcNow;
             var attemptStatusCounts = new
             {
-                submitted  = statusLine.FirstOrDefault(x => x.Status == AttemptStatus.Submitted)?.Count ?? 0,
-                inProgress = statusLine.FirstOrDefault(x => x.Status == AttemptStatus.InProgress)?.Count ?? 0,
-                timedOut   = statusLine.FirstOrDefault(x => x.Status == AttemptStatus.TimedOut)?.Count ?? 0,
-                abandoned  = statusLine.FirstOrDefault(x => x.Status == AttemptStatus.Abandoned)?.Count ?? 0,
+                submitted  = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted),
+                inProgress = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.InProgress && (!a.ExpiresAt.HasValue || a.ExpiresAt > now)),
+                timedOut   = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && (a.Status == AttemptStatus.TimedOut || (a.Status == AttemptStatus.InProgress && a.ExpiresAt.HasValue && a.ExpiresAt <= now))),
+                abandoned  = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Abandoned),
             };
 
             var submittedCount = attemptStatusCounts.submitted;
             var passRate = submittedCount > 0
-                ? Math.Round((double)await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed) / submittedCount * 100, 1)
+                ? Math.Round((double)await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed) / submittedCount * 100, 1)
                 : 0.0;
 
             var avgScore = submittedCount > 0
-                ? Math.Round(await _db.CandidateAttempts
+                ? Math.Round(await ActiveAttempts
                     .Where(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.MaxPossibleScore > 0)
                     .AverageAsync(a => (double)a.RawScore / (double)a.MaxPossibleScore * 100), 1)
                 : 0.0;
 
             var since = DateTime.UtcNow.AddDays(-89).Date;
-            var rawTrend = await _db.CandidateAttempts
+            var rawTrend = await ActiveAttempts
                 .Where(a => a.Candidate!.CompanyId == cid && a.StartedAt >= since)
                 .GroupBy(a => a.StartedAt.Date)
                 .OrderBy(g => g.Key)
@@ -515,8 +507,8 @@ var passRates = rawCampaigns
                 roleDistribution,
                 passFailRatio = new
                 {
-                    passed = await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed),
-                    failed = await _db.CandidateAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && !a.Passed),
+                    passed = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && a.Passed),
+                    failed = await ActiveAttempts.CountAsync(a => a.Candidate!.CompanyId == cid && a.Status == AttemptStatus.Submitted && !a.Passed),
                 },
                 onlineUsersCount = companyOnlineCount,
             });

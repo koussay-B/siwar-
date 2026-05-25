@@ -1,6 +1,7 @@
 import http from '@utils/http'
 import type { PaginationMeta, UserListItem, UpdateManagedUserPayload, ManagedUserStats } from '@utils/models'
 
+// Filtres acceptes par la liste paginee des utilisateurs.
 export interface UserSearchParams {
   pageNumber?: number
   pageSize?: number
@@ -10,6 +11,7 @@ export interface UserSearchParams {
   orderBy?: string
 }
 
+// Donnees envoyees pour inviter/creer un utilisateur.
 export interface InviteUserPayload {
   userName: string
   email: string
@@ -17,6 +19,7 @@ export interface InviteUserPayload {
   companyId?: number
 }
 
+// Payload specifique a la modification d'un candidat dans une entreprise.
 export interface UpdateCompanyCandidatePayload {
   userName: string
   email: string
@@ -25,6 +28,8 @@ export interface UpdateCompanyCandidatePayload {
 
 // ─── Error helper ─────────────────────────────────────────────────────────────
 
+// Les APIs utilisateurs peuvent renvoyer un message string, un tableau de
+// validations, ou un objet { message }. Ce helper couvre ces trois cas.
 function extractError(err: unknown, fallback: string): string {
   const e = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -35,6 +40,12 @@ function extractError(err: unknown, fallback: string): string {
 
 // ─── API functions ────────────────────────────────────────────────────────────
 
+/**
+ * Charge une page d'utilisateurs.
+ *
+ * Les meta de pagination ne viennent pas du body mais des headers HTTP
+ * x-pagination-*. On les convertit en nombres pour le store pagine.
+ */
 export async function getUsersApi(params: UserSearchParams) {
   try {
     const res = await http.get<UserListItem[]>('/users', { params })
@@ -50,6 +61,7 @@ export async function getUsersApi(params: UserSearchParams) {
   }
 }
 
+/** Charge un utilisateur precis par son id. */
 export async function getUserByIdApi(id: string) {
   try {
     const res = await http.get<UserListItem>(`/users/${id}`)
@@ -59,6 +71,7 @@ export async function getUserByIdApi(id: string) {
   }
 }
 
+/** Invite un nouvel utilisateur. */
 export async function inviteUserApi(payload: InviteUserPayload) {
   try {
     const res = await http.post<UserListItem>('/users/invite', payload)
@@ -70,6 +83,7 @@ export async function inviteUserApi(payload: InviteUserPayload) {
 
 // ── My-account mutations ───────────────────────────────────────────────────
 
+/** Met a jour le profil du compte connecte. */
 export async function updateMyProfileApi(payload: { userName: string; email: string }) {
   try {
     const res = await http.patch<UserListItem>('/users/me/profile', payload)
@@ -79,6 +93,7 @@ export async function updateMyProfileApi(payload: { userName: string; email: str
   }
 }
 
+/** Met a jour l'avatar du compte connecte. */
 export async function updateMyAvatarApi(imageUrl: string) {
   try {
     const res = await http.patch<{ imageUrl: string }>('/users/me/avatar', { imageUrl })
@@ -88,6 +103,7 @@ export async function updateMyAvatarApi(imageUrl: string) {
   }
 }
 
+/** Change le mot de passe du compte connecte. */
 export async function changeMyPasswordApi(payload: { currentPassword: string; newPassword: string }) {
   try {
     const res = await http.patch<{ message: string }>('/users/me/password', payload)
@@ -97,6 +113,7 @@ export async function changeMyPasswordApi(payload: { currentPassword: string; ne
   }
 }
 
+/** Charge les statistiques d'un utilisateur gere par un admin/formateur. */
 export async function getUserStatsApi(id: number) {
   try {
     const res = await http.get<ManagedUserStats>(`/users/${id}/stats`)
@@ -106,6 +123,7 @@ export async function getUserStatsApi(id: number) {
   }
 }
 
+/** Met a jour un utilisateur gere depuis l'administration. */
 export async function updateManagedUserApi(id: number, payload: UpdateManagedUserPayload) {
   try {
     const res = await http.patch<UserListItem>(`/users/${id}`, payload)
@@ -115,6 +133,7 @@ export async function updateManagedUserApi(id: number, payload: UpdateManagedUse
   }
 }
 
+/** Met a jour un candidat rattache a l'entreprise courante. */
 export async function updateCompanyCandidateApi(id: number, payload: UpdateCompanyCandidatePayload) {
   try {
     const res = await http.patch<UserListItem>(`/users/company-candidates/${id}`, payload)
@@ -124,6 +143,7 @@ export async function updateCompanyCandidateApi(id: number, payload: UpdateCompa
   }
 }
 
+/** Reinitialise le mot de passe d'un utilisateur gere. */
 export async function resetManagedUserPasswordApi(id: number) {
   try {
     const res = await http.post<{ message: string }>(`/users/${id}/reset-password`)
@@ -133,6 +153,7 @@ export async function resetManagedUserPasswordApi(id: number) {
   }
 }
 
+/** Supprime/desactive un utilisateur gere. */
 export async function deleteManagedUserApi(id: number) {
   try {
     await http.delete(`/users/${id}`)

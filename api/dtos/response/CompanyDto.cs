@@ -1,3 +1,6 @@
+// Fichier backend: .\api\dtos\response\CompanyDto.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.DTOs.response
 {
     public class CompanyDto

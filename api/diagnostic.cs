@@ -1,3 +1,6 @@
+// Fichier backend: .\api\diagnostic.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data;
 using api.data.Entities;
 using Microsoft.EntityFrameworkCore;

@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin-company\Analytics.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
@@ -50,8 +51,8 @@
 
           <AppAreaChart
             :data="liveStats?.attemptTrend ?? []"
-            title="Attempt Activity"
-            subtitle="Test submissions over time"
+            :title="t('dashboardCharts.attemptActivity')"
+            :subtitle="t('dashboardCharts.attemptActivityDesc')"
             color="#6366f1"
             :height="260"
             :show-range-selector="true"
@@ -60,7 +61,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppPieChart
               :data="passFailPieData"
-              title="Pass / Fail Ratio"
+              :title="t('dashboardCharts.passFailRatio')"
               subtitle="All submitted attempts"
               :size="160"
               cutout="62%"
@@ -100,7 +101,7 @@
           <AppBarChart
             :data="passRateBarData"
             :title="t('companyPanel.analytics.passRateByCampaign')"
-            subtitle="Percentage of passing candidates per campaign"
+            :subtitle="t('dashboardCharts.passRateByCampaign')"
             color="#6366f1"
             :height="Math.max(180, (liveStats?.passRateByCampaign?.length ?? 3) * 38)"
             :horizontal="true"
@@ -159,8 +160,8 @@
 
           <AppAreaChart
             :data="liveStats?.attemptTrend ?? []"
-            title="Candidate Activity"
-            subtitle="Attempt submissions over time"
+            :title="t('dashboardCharts.candidateActivity')"
+            :subtitle="t('dashboardCharts.attemptActivityDesc')"
             color="#10b981"
             :height="220"
             :show-range-selector="true"
@@ -214,6 +215,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -244,11 +246,11 @@ onMounted(loadStats)
 useRealtimeRefresh(loadStats, { areas: ['campaign', 'attempt', 'user', 'stats', 'presence'], intervalMs: 30000 })
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-const tabs = [
-  { id: 'overview',   label: 'Overview',   icon: LayoutDashboard },
-  { id: 'campaigns',  label: 'Campaigns',  icon: Megaphone },
-  { id: 'candidates', label: 'Candidates', icon: Users },
-]
+const tabs = computed(() => [
+  { id: 'overview',   label: t('analytics.tabs.overview'),   icon: LayoutDashboard },
+  { id: 'campaigns',  label: t('analytics.tabs.campaigns'),  icon: Megaphone },
+  { id: 'candidates', label: t('analytics.usersTab.candidate'), icon: Users },
+])
 
 // ── KPIs (live) ───────────────────────────────────────────────────────────────
 const kpis = computed(() => {
@@ -297,10 +299,10 @@ const attemptStatusItems = computed(() => {
   const c = liveStats.value?.attemptStatusCounts ?? { submitted: 0, inProgress: 0, timedOut: 0, abandoned: 0 }
   const total = totalAttemptCount.value || 1
   return [
-    { label: 'Submitted',   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-    { label: 'In Progress', count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
-    { label: 'Timed Out',   count: c.timedOut,   pct: Math.round(c.timedOut   / total * 100), dot: 'bg-amber-400',   bar: 'bg-amber-400' },
-    { label: 'Abandoned',   count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
+    { label: t('attempt.status.submitted'),   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+    { label: t('attempt.status.inProgress'), count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
+    { label: t('attempt.status.timedOut'),   count: c.timedOut,   pct: Math.round(c.timedOut   / total * 100), dot: 'bg-amber-400',   bar: 'bg-amber-400' },
+    { label: t('attempt.status.abandoned'),  count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
   ]
 })
 
@@ -308,8 +310,8 @@ const attemptStatusItems = computed(() => {
 const passFailPieData = computed(() => {
   const pf = liveStats.value?.passFailRatio ?? { passed: 0, failed: 0 }
   return [
-    { label: 'Passed', value: pf.passed, color: '#10b981' },
-    { label: 'Failed', value: pf.failed, color: '#f43f5e' },
+    { label: t('testResult.passedBadge'), value: pf.passed, color: '#10b981' },
+    { label: t('testResult.failedBadge'), value: pf.failed, color: '#f43f5e' },
   ]
 })
 

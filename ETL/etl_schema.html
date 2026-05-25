@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ETL Process – evalome</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 20px;
+      padding: 48px 56px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.10);
+      max-width: 860px;
+      width: 100%;
+    }
+
+    h2 {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 40px;
+      letter-spacing: 0.5px;
+    }
+
+    .etl-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: #ddeeff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(66,133,244,0.15);
+      transition: transform 0.2s;
+    }
+
+    .circle:hover { transform: scale(1.07); }
+
+    .circle svg {
+      width: 54px;
+      height: 54px;
+    }
+
+    .label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a2e;
+      letter-spacing: 0.3px;
+    }
+
+    .sublabel {
+      font-size: 11px;
+      color: #6b7a99;
+      text-align: center;
+      max-width: 100px;
+      line-height: 1.4;
+      margin-top: -8px;
+    }
+
+    .arrow {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      margin-bottom: 32px;
+    }
+
+    .arrow svg {
+      width: 40px;
+      height: 20px;
+    }
+
+    /* Couleurs par étape */
+    .step-extract  .circle { background: #dff0e8; }
+    .step-transform .circle { background: #fff3e0; }
+    .step-load     .circle { background: #e3f2fd; }
+    .step-viz      .circle { background: #f3e5f5; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>ETL Process – evalome</h2>
+  <div class="etl-flow">
+
+    <!-- EXTRACT -->
+    <div class="step step-extract">
+      <div class="circle">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- CSV / File icon -->
+          <rect x="10" y="6" width="34" height="44" rx="4" fill="#34a853" opacity="0.15"/>
+          <rect x="10" y="6" width="34" height="44" rx="4" stroke="#34a853" stroke-width="2.5"/>
+          <line x1="18" y1="20" x2="36" y2="20" stroke="#34a853" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="18" y1="28" x2="36" y2="28" stroke="#34a853" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="18" y1="36" x2="28" y2="36" stroke="#34a853" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- CSV badge -->
+          <rect x="28" y="38" width="26" height="16" rx="4" fill="#34a853"/>
+          <text x="41" y="50" text-anchor="middle" font-size="9" font-weight="bold" fill="white" font-family="Segoe UI">CSV</text>
+        </svg>
+      </div>
+      <span class="label">Extract</span>
+      <span class="sublabel">Dataset MMLU<br/>(Kaggle CSV)</span>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow">
+      <svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg">
+        <line x1="2" y1="10" x2="32" y2="10" stroke="#90aac8" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="26,4 36,10 26,16" fill="none" stroke="#90aac8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- TRANSFORM -->
+    <div class="step step-transform">
+      <div class="circle">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Gear 1 -->
+          <circle cx="24" cy="26" r="7" stroke="#f57c00" stroke-width="2.5"/>
+          <circle cx="24" cy="26" r="3" fill="#f57c00" opacity="0.3"/>
+          <line x1="24" y1="14" x2="24" y2="18" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="24" y1="34" x2="24" y2="38" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="12" y1="26" x2="16" y2="26" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="32" y1="26" x2="36" y2="26" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="15.5" y1="17.5" x2="18.3" y2="20.3" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="29.7" y1="31.7" x2="32.5" y2="34.5" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="32.5" y1="17.5" x2="29.7" y2="20.3" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="18.3" y1="31.7" x2="15.5" y2="34.5" stroke="#f57c00" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Gear 2 (smaller) -->
+          <circle cx="40" cy="40" r="5" stroke="#f57c00" stroke-width="2"/>
+          <circle cx="40" cy="40" r="2" fill="#f57c00" opacity="0.3"/>
+          <line x1="40" y1="32" x2="40" y2="35" stroke="#f57c00" stroke-width="2" stroke-linecap="round"/>
+          <line x1="40" y1="45" x2="40" y2="48" stroke="#f57c00" stroke-width="2" stroke-linecap="round"/>
+          <line x1="32" y1="40" x2="35" y2="40" stroke="#f57c00" stroke-width="2" stroke-linecap="round"/>
+          <line x1="45" y1="40" x2="48" y2="40" stroke="#f57c00" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="label">Transform</span>
+      <span class="sublabel">Nettoyage &<br/>mapping complexité</span>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow">
+      <svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg">
+        <line x1="2" y1="10" x2="32" y2="10" stroke="#90aac8" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="26,4 36,10 26,16" fill="none" stroke="#90aac8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- LOAD -->
+    <div class="step step-load">
+      <div class="circle">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Database cylinders -->
+          <ellipse cx="32" cy="18" rx="16" ry="5" fill="#1976d2" opacity="0.2" stroke="#1976d2" stroke-width="2.2"/>
+          <rect x="16" y="18" width="32" height="10" fill="#1976d2" opacity="0.1"/>
+          <line x1="16" y1="18" x2="16" y2="28" stroke="#1976d2" stroke-width="2.2"/>
+          <line x1="48" y1="18" x2="48" y2="28" stroke="#1976d2" stroke-width="2.2"/>
+          <ellipse cx="32" cy="28" rx="16" ry="5" fill="#1976d2" opacity="0.2" stroke="#1976d2" stroke-width="2.2"/>
+          <rect x="16" y="28" width="32" height="10" fill="#1976d2" opacity="0.1"/>
+          <line x1="16" y1="28" x2="16" y2="38" stroke="#1976d2" stroke-width="2.2"/>
+          <line x1="48" y1="28" x2="48" y2="38" stroke="#1976d2" stroke-width="2.2"/>
+          <ellipse cx="32" cy="38" rx="16" ry="5" fill="#1976d2" opacity="0.2" stroke="#1976d2" stroke-width="2.2"/>
+          <!-- PG label -->
+          <text x="32" y="52" text-anchor="middle" font-size="9" font-weight="bold" fill="#1976d2" font-family="Segoe UI">PostgreSQL</text>
+        </svg>
+      </div>
+      <span class="label">Load</span>
+      <span class="sublabel">Neon PostgreSQL<br/>(themes, questions)</span>
+    </div>
+
+    <!-- ARROW -->
+    <div class="arrow">
+      <svg viewBox="0 0 40 20" xmlns="http://www.w3.org/2000/svg">
+        <line x1="2" y1="10" x2="32" y2="10" stroke="#90aac8" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="26,4 36,10 26,16" fill="none" stroke="#90aac8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- DATA VISUALIZATION -->
+    <div class="step step-viz">
+      <div class="circle">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Bar chart -->
+          <rect x="10" y="34" width="10" height="16" rx="2" fill="#7b1fa2" opacity="0.7"/>
+          <rect x="24" y="24" width="10" height="26" rx="2" fill="#7b1fa2" opacity="0.85"/>
+          <rect x="38" y="16" width="10" height="34" rx="2" fill="#7b1fa2"/>
+          <!-- Trend line -->
+          <polyline points="15,30 29,20 43,12" fill="none" stroke="#ce93d8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="15" cy="30" r="2.5" fill="#ce93d8"/>
+          <circle cx="29" cy="20" r="2.5" fill="#ce93d8"/>
+          <circle cx="43" cy="12" r="2.5" fill="#ce93d8"/>
+          <!-- Axis -->
+          <line x1="8" y1="50" x2="52" y2="50" stroke="#7b1fa2" stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="50" x2="8" y2="10" stroke="#7b1fa2" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="label">Visualisation</span>
+      <span class="sublabel">Tableaux de bord<br/>& rapports BI</span>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

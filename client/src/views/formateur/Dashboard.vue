@@ -1,11 +1,12 @@
 <template>
+  <!-- Vue de page: .\client\src\views\formateur\Dashboard.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
     <div class="flex items-center justify-between gap-4">
       <div>
-        <p class="text-[10px] text-slate-800 uppercase tracking-[0.25em] text-primary/60 mb-1">Formateur Panel</p>
-        <h1 class="text-3xl text-slate-800 tracking-tight ">Dashboard</h1>
+        <p class="text-[10px] text-slate-800 uppercase tracking-[0.25em] text-primary/60 mb-1">{{ t('dashboardCharts.formateurPanel') }}</p>
+        <h1 class="text-3xl text-slate-800 tracking-tight ">{{ t('dashboard.title') }}</h1>
       </div>
       <span class="text-xs font-medium text-muted-foreground bg-muted px-3 py-1.5 rounded-full border border-border shrink-0">{{ today }}</span>
     </div>
@@ -37,7 +38,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4">
       <AppAreaChart
         :data="stats?.attemptTrend ?? []"
-        title="Activite des tentatives"
+        :title="t('dashboardCharts.attemptActivity')"
         color="#6366f1"
         :height="240"
         :show-range-selector="true"
@@ -49,7 +50,7 @@
             <BarChart3 class="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           </div>
           <div>
-            <p class="text-sm font-semibold tracking-tight text-indigo-600 dark:text-indigo-400">Score moyen des tests</p>
+            <p class="text-sm font-semibold tracking-tight text-indigo-600 dark:text-indigo-400">{{ t('dashboardCharts.averageScore') }}</p>
             <p class="text-2xl text-slate-800 text-slate-800 tabular-nums mt-0.5">
               <span v-if="loading">—</span>
               <span v-else>{{ stats?.avgScore ?? 0 }}%</span>
@@ -63,7 +64,7 @@
             <Target class="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div>
-            <p class="text-sm font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">Taux de reussite</p>
+            <p class="text-sm font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">{{ t('dashboardCharts.passRate') }}</p>
             <p class="text-2xl text-slate-800 text-slate-800 tabular-nums mt-0.5">
               <span v-if="loading">—</span>
               <span v-else>{{ stats?.passRate ?? 0 }}%</span>
@@ -78,14 +79,14 @@
 
       <AppPieChart
         :data="passFailPieData"
-        title="Resultats des campagnes"
+        :title="t('dashboardCharts.campaignResults')"
         :size="150"
         cutout="62%"
         :show-total="true"
       />
 
       <div class="rounded-2xl border border-border bg-card p-5">
-        <p class="text-sm font-semibold tracking-tight text-foreground mb-5">Statut des tentatives</p>
+        <p class="text-sm font-semibold tracking-tight text-foreground mb-5">{{ t('dashboardCharts.attemptsByStatus') }}</p>
         <div v-if="loading" class="space-y-3">
           <Skeleton v-for="i in 4" :key="i" class="h-7 w-full rounded-lg" />
         </div>
@@ -105,7 +106,7 @@
               <div class="h-full rounded-full transition-all duration-700" :class="s.bar" :style="{ width: s.pct + '%' }" />
             </div>
           </div>
-          <p v-if="!totalAttempts && !loading" class="text-xs text-muted-foreground italic">No attempts yet.</p>
+          <p v-if="!totalAttempts && !loading" class="text-xs text-muted-foreground italic">{{ t('charts.noDataAvailable') }}</p>
         </div>
       </div>
     </div>
@@ -114,13 +115,13 @@
     <div class="rounded-2xl border border-border bg-card p-5">
       <div class="flex items-center justify-between mb-5">
         <div>
-          <p class="text-sm font-semibold tracking-tight text-foreground">Performance par campagne</p>
+          <p class="text-sm font-semibold tracking-tight text-foreground">{{ t('dashboardCharts.performanceByCampaign') }}</p>
         </div>
         <router-link
           to="/formateur/tests"
           class="flex items-center gap-1 text-xs text-muted-foreground hover:text-slate-800 transition-colors font-medium"
         >
-          View all <ArrowRight class="w-3 h-3" />
+          {{ t('dashboard.viewAll') }} <ArrowRight class="w-3 h-3" />
         </router-link>
       </div>
 
@@ -156,7 +157,7 @@
       </div>
       <div v-else class="flex flex-col items-center justify-center gap-2 py-10 text-center">
         <ClipboardList class="w-8 h-8 text-muted-foreground/30" />
-        <p class="text-sm text-muted-foreground">No campaigns with candidates yet.</p>
+        <p class="text-sm text-muted-foreground">{{ t('charts.noDataAvailable') }}</p>
         <router-link to="/formateur/tests" class="text-xs text-muted-foreground underline hover:text-slate-800">
           Create your first campaign →
         </router-link>
@@ -167,8 +168,10 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
+import { useLocale } from '@/composables/useLocale'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getFormateurStatsApi, type FormateurStats } from '@/utils/api/stats.api'
 import AppAreaChart from '@/components/charts/AppAreaChart.vue'
@@ -179,6 +182,7 @@ import {
 } from 'lucide-vue-next'
 
 const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+const { t } = useLocale()
 
 const loading = ref(true)
 const stats   = ref<FormateurStats | null>(null)
@@ -195,7 +199,7 @@ useRealtimeRefresh(loadStats, { areas: ['campaign', 'attempt', 'stats', 'presenc
 // ── KPI cards ─────────────────────────────────────────────────────────────────
 const kpiCards = computed(() => [
   {
-    label:     'My Campaigns',
+    label:     t('dashboardCharts.myCampaigns'),
     value:     stats.value?.totalCampaigns ?? '–',
     icon:      ClipboardList,
     iconBg:    'bg-indigo-100 dark:bg-indigo-900/30',
@@ -203,15 +207,15 @@ const kpiCards = computed(() => [
     badge:     null as string | null,
   },
   {
-    label:     'Active Campaigns',
+    label:     t('dashboard.stats.activeCampaigns'),
     value:     stats.value?.activeCampaigns ?? '–',
     icon:      Activity,
     iconBg:    'bg-emerald-100 dark:bg-emerald-900/30',
     iconColor: 'text-emerald-600 dark:text-emerald-400',
-    badge:     stats.value?.activeCampaigns ? 'Live' : null as string | null,
+    badge:     stats.value?.activeCampaigns ? t('common.live') : null as string | null,
   },
   {
-    label:     'Questionnaires',
+    label:     t('dashboard.stats.questionnaires'),
     value:     stats.value?.totalQuestionnaires ?? '–',
     icon:      FileText,
     iconBg:    'bg-violet-100 dark:bg-violet-900/30',
@@ -219,7 +223,7 @@ const kpiCards = computed(() => [
     badge:     null as string | null,
   },
   {
-    label:     'Total Candidates',
+    label:     t('dashboardCharts.totalCandidates'),
     value:     stats.value?.totalCandidates ?? '–',
     icon:      Users,
     iconBg:    'bg-amber-100 dark:bg-amber-900/30',
@@ -227,12 +231,12 @@ const kpiCards = computed(() => [
     badge:     null as string | null,
   },
   {
-    label:     'Online Users',
+    label:     t('dashboardCharts.onlineUsers'),
     value:     stats.value?.onlineUsersCount ?? 0,
     icon:      Zap,
     iconBg:    'bg-sky-100 dark:bg-sky-900/30',
     iconColor: 'text-sky-600 dark:text-sky-400',
-    badge:     'Live',
+    badge:     t('common.live'),
   },
 ])
 
@@ -240,8 +244,8 @@ const kpiCards = computed(() => [
 const passFailPieData = computed(() => {
   const pf = stats.value?.passFailRatio ?? { passed: 0, failed: 0 }
   return [
-    { label: 'Passed', value: pf.passed, color: '#10b981' },
-    { label: 'Failed', value: pf.failed, color: '#f43f5e' },
+    { label: t('testResult.passedBadge'), value: pf.passed, color: '#10b981' },
+    { label: t('testResult.failedBadge'), value: pf.failed, color: '#f43f5e' },
   ]
 })
 
@@ -255,9 +259,9 @@ const attemptStatusItems = computed(() => {
   const c = stats.value?.attemptStatusCounts ?? { submitted: 0, inProgress: 0, timedOut: 0, abandoned: 0 }
   const total = totalAttempts.value || 1
   return [
-    { label: 'Submitted',   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-    { label: 'In Progress', count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
-    { label: 'Abandoned',   count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
+    { label: t('attempt.status.submitted'),   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+    { label: t('attempt.status.inProgress'), count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
+    { label: t('attempt.status.abandoned'),   count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
   ]
 })
 </script>

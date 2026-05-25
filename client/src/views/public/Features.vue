@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\public\Features.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="overflow-x-hidden">
 
     <!-- ═══════════════════════════ HERO ════════════════════════════ -->
@@ -22,7 +23,7 @@
           <div class="flex gap-1">
             <div v-for="n in 6" :key="n" class="h-1.5 w-4 rounded-full brand-gradient opacity-60" :style="{ opacity: 0.2 + n * 0.13 }" />
           </div>
-          <span>6 core features</span>
+          <span>{{ t('public.features.coreFeatures', { n: 6 }) }}</span>
         </div>
       </div>
     </section>
@@ -237,6 +238,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { RouterLink } from 'vue-router'
 import { ArrowRight, ClipboardCheck, Megaphone, BarChart3, Users, Globe, Moon } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'

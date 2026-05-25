@@ -1,0 +1,16 @@
+{
+  "name": "evalome22-etl",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ETL: MMLU (Kaggle) → evalome22 PostgreSQL",
+  "main": "etl_mmlu.js",
+  "scripts": {
+    "etl": "node etl_mmlu.js",
+    "etl:test": "node etl_mmlu.js --limit 50",
+    "etl:fr": "node etl_mmlu.js --csv archive/mmlu_FR-FR.csv"
+  },
+  "dependencies": {
+    "pg": "^8.13.1",
+    "csv-parse": "^5.6.0"
+  }
+}

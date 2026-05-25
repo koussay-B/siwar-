@@ -1,7 +1,9 @@
 import http from '@utils/http'
 
+// Petit type reutilise pour les graphiques par jour.
 export interface DailyCount { date: string; count: number }
 
+// Statistiques visibles par l'admin global.
 export interface AdminStats {
   totalUsers: number
   totalCompanies: number
@@ -21,6 +23,7 @@ export interface AdminStats {
   onlineUsersCount: number
 }
 
+// Statistiques personnelles du candidat connecte.
 export interface CandidatStats {
   totalCampaigns: number
   completedAttempts: number
@@ -32,6 +35,7 @@ export interface CandidatStats {
   passFailRatio: { passed: number; failed: number }
 }
 
+// Statistiques visibles par un formateur.
 export interface FormateurStats {
   totalCampaigns: number
   activeCampaigns: number
@@ -46,6 +50,7 @@ export interface FormateurStats {
   onlineUsersCount: number
 }
 
+// Statistiques visibles par l'admin d'une entreprise.
 export interface CompanyStats {
   totalMembers: number
   totalFormateurs: number
@@ -60,8 +65,10 @@ export interface CompanyStats {
   onlineUsersCount: number
 }
 
+// Periode de filtrage pour l'activite des createurs.
 export type CreatorActivityPeriod = 'all' | '30d' | '90d' | '12m'
 
+// Une ligne d'activite: combien de questions/campagnes un utilisateur a creees.
 export interface CreatorActivityItem {
   userId: number
   userName: string
@@ -71,11 +78,13 @@ export interface CreatorActivityItem {
   totalCount: number
 }
 
+// Reponse complete pour le tableau d'activite des createurs.
 export interface CompanyCreatorActivityStats {
   period: CreatorActivityPeriod
   items: CreatorActivityItem[]
 }
 
+// Gestion d'erreur commune aux endpoints stats.
 function extractError(err: unknown, fallback: string): string {
   const e = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -83,6 +92,7 @@ function extractError(err: unknown, fallback: string): string {
   return (raw as { message?: string })?.message ?? fallback
 }
 
+/** Charge les statistiques du candidat connecte. */
 export async function getCandidatStatsApi() {
   try {
     const res = await http.get<CandidatStats>('/stats/candidat')
@@ -92,6 +102,7 @@ export async function getCandidatStatsApi() {
   }
 }
 
+/** Charge les statistiques du formateur connecte. */
 export async function getFormateurStatsApi() {
   try {
     const res = await http.get<FormateurStats>('/stats/formateur')
@@ -101,6 +112,7 @@ export async function getFormateurStatsApi() {
   }
 }
 
+/** Charge les statistiques globales de l'administrateur plateforme. */
 export async function getAdminStatsApi() {
   try {
     const res = await http.get<AdminStats>('/stats/admin')
@@ -110,6 +122,7 @@ export async function getAdminStatsApi() {
   }
 }
 
+/** Charge les statistiques de l'entreprise courante. */
 export async function getCompanyStatsApi() {
   try {
     const res = await http.get<CompanyStats>('/stats/company')
@@ -119,6 +132,11 @@ export async function getCompanyStatsApi() {
   }
 }
 
+/**
+ * Charge l'activite des createurs de contenu d'une entreprise.
+ *
+ * period est envoye en query string: /stats/company/creator-activity?period=30d
+ */
 export async function getCompanyCreatorActivityStatsApi(period: CreatorActivityPeriod = 'all') {
   try {
     const res = await http.get<CompanyCreatorActivityStats>('/stats/company/creator-activity', {

@@ -1,3 +1,6 @@
+// Fichier backend: .\api\SignalR\PresenceHub.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;

@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin\company\CompanyOffers.vue. Le template decrit l'ecran affiche par la route. -->
   <Card class="bg-card shadow-sm border-border overflow-hidden">
     <CardHeader class="flex flex-row items-center justify-between border-b bg-muted/20 pb-4">
       <div class="space-y-1">
@@ -55,6 +56,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { BriefcaseBusiness } from 'lucide-vue-next';

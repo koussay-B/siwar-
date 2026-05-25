@@ -26,7 +26,7 @@
     <div :style="{ height: height + 'px' }">
       <Line v-if="filtered.length" :data="chartData" :options="opts" />
       <div v-else class="h-full flex items-center justify-center text-xs text-muted-foreground italic">
-        No data available
+        {{ t('charts.noDataAvailable') }}
       </div>
     </div>
 
@@ -34,7 +34,7 @@
     <div v-if="filtered.length" class="flex items-center justify-between mt-4 pt-3 border-t border-border">
       <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
         <TrendingUp class="w-3.5 h-3.5 text-emerald-500" />
-        <span>Total: <strong class="text-foreground">{{ total.toLocaleString() }}</strong></span>
+        <span>{{ t('charts.total') }}: <strong class="text-foreground">{{ total.toLocaleString() }}</strong></span>
       </div>
       <span class="text-xs text-muted-foreground">
         {{ rangeLabel }}
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import { Line } from 'vue-chartjs'
 import {
   Chart as ChartJS, CategoryScale, LinearScale,
@@ -53,6 +54,8 @@ import {
 import { TrendingUp } from 'lucide-vue-next'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip)
+
+const { t, locale } = useLocale()
 
 interface DataPoint { date: string; count: number }
 
@@ -88,15 +91,15 @@ const total = computed(() => filtered.value.reduce((s, d) => s + d.count, 0))
 const rangeLabel = computed(() => {
   if (!props.showRangeSelector) return ''
   const r = RANGES.find(r => r.days === activeRange.value)
-  return `Last ${r?.label ?? ''}`
+  return `${t('charts.last')} ${r?.label ?? ''}`
 })
 
 const chartData = computed(() => ({
   labels: filtered.value.map(d =>
-    new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+    new Date(d.date).toLocaleDateString(locale.value, { month: 'short', day: 'numeric' })
   ),
   datasets: [{
-    label: props.title ?? 'Count',
+    label: props.title ?? t('charts.count'),
     fill: true,
     tension: 0.4,
     data: filtered.value.map(d => d.count),

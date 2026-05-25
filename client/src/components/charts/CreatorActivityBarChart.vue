@@ -3,7 +3,7 @@
     <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <p class="text-sm font-semibold tracking-tight text-foreground leading-none">
-          {{ title }}
+          {{ resolvedTitle }}
         </p>
         <p v-if="subtitle" class="mt-1.5 text-[11px] font-medium text-muted-foreground">
           {{ subtitle }}
@@ -20,7 +20,7 @@
         v-else
         class="flex h-full items-center justify-center rounded-2xl border border-dashed border-border bg-muted/10 text-xs font-medium text-muted-foreground"
       >
-        Aucune donnee disponible
+        {{ t('charts.noDataAvailable') }}
       </div>
     </div>
 
@@ -28,15 +28,15 @@
       <div class="flex items-center gap-4 text-xs text-muted-foreground">
         <span class="flex items-center gap-1.5">
           <span class="h-2.5 w-2.5 rounded-sm bg-sky-500" />
-          Questions
+          {{ t('charts.questions') }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="h-2.5 w-2.5 rounded-sm bg-orange-500" />
-          Campagnes
+          {{ t('charts.campaigns') }}
         </span>
       </div>
       <span class="text-xs text-muted-foreground tabular-nums">
-        Total:
+        {{ t('charts.total') }}:
         <strong class="text-foreground">{{ totalCreations.toLocaleString() }}</strong>
       </span>
     </div>
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -57,6 +58,8 @@ import {
 } from 'chart.js'
 
 ChartJS.register(BarController, BarElement, CategoryScale, LinearScale, Legend, Tooltip)
+
+const { t } = useLocale()
 
 interface CreatorActivityBarItem {
   label: string
@@ -71,9 +74,11 @@ const props = withDefaults(defineProps<{
   subtitle?: string
   height?: number
 }>(), {
-  title: 'CREATIONS PAR UTILISATEUR',
+  title: undefined,
   height: 320,
 })
+
+const resolvedTitle = computed(() => props.title ?? t('dashboardCharts.creationsByUser'))
 
 const hasData = computed(() =>
   props.data.some(item => item.questionsCount > 0 || item.campaignsCount > 0)
@@ -87,7 +92,7 @@ const chartData = computed(() => ({
   labels: props.data.map(item => item.label),
   datasets: [
     {
-      label: 'Questions',
+      label: t('charts.questions'),
       data: props.data.map(item => item.questionsCount),
       backgroundColor: '#0ea5e9cc',
       hoverBackgroundColor: '#0ea5e9',
@@ -97,7 +102,7 @@ const chartData = computed(() => ({
       barPercentage: 0.86,
     },
     {
-      label: 'Campagnes',
+      label: t('charts.campaigns'),
       data: props.data.map(item => item.campaignsCount),
       backgroundColor: '#f97316cc',
       hoverBackgroundColor: '#f97316',

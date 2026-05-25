@@ -1,8 +1,16 @@
 import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+// Tailles de page autorisees par les tableaux.
 export const VALID_SIZES = [5, 10, 20, 50] as const
 
+/**
+ * Synchronise l'etat d'un tableau avec l'URL.
+ *
+ * Exemple:
+ * page, size, search et filter deviennent des query params.
+ * Cela permet de partager/recharger une page en gardant le meme tableau.
+ */
 export function useTableQuery(defaults?: {
   page?: number
   size?: number
@@ -12,12 +20,13 @@ export function useTableQuery(defaults?: {
   const route = useRoute()
   const router = useRouter()
 
+  // Etat local du tableau.
   const page = ref(defaults?.page ?? 1)
   const size = ref<number>(defaults?.size ?? 10)
   const search = ref(defaults?.search ?? '')
   const filter = ref(defaults?.filter ?? 'All')
 
-  // ── Read from URL on mount ─────────────────────────────────────
+  // Lecture initiale depuis l'URL au montage.
   onMounted(() => {
     const qPage = parseInt(route.query.page as string)
     const qSize = parseInt(route.query.size as string)
@@ -30,7 +39,7 @@ export function useTableQuery(defaults?: {
     if (qFilter !== undefined) filter.value = qFilter
   })
 
-  // ── Sync back to URL on every change ──────────────────────────
+  // Synchronise l'URL a chaque changement de page/taille/recherche/filtre.
   watch(
     [page, size, search, filter],
     ([p, s, q, f]) => {
@@ -46,6 +55,7 @@ export function useTableQuery(defaults?: {
     { flush: 'post' },
   )
 
+  // Quand un filtre ou une recherche change, les composants peuvent revenir page 1.
   function resetPage() {
     page.value = 1
   }

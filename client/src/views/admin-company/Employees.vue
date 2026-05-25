@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin-company\Employees.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Add Employee Sheet ───────────────────────────────────────── -->
@@ -33,6 +34,13 @@
       >
         <UserPlus class="w-4 h-4" /> {{ t('companyPanel.employees.addEmployee') }}
       </Button>
+    </div>
+
+    <div
+      v-if="deleteSuccessMessage"
+      class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700"
+    >
+      {{ deleteSuccessMessage }}
     </div>
 
     <!-- Search + Role Filter -->
@@ -211,6 +219,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, watch, onMounted } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { Input } from '@/components/ui/input'
@@ -303,6 +312,7 @@ const isAddOpen    = ref(false)
 const isDetailOpen = ref(false)
 const selectedEmp  = ref<Employee | null>(null)
 const detailAction = ref<'edit' | 'reset' | 'delete' | null>(null)
+const deleteSuccessMessage = ref<string | null>(null)
 
 function clearFilters() {
   searchQuery.value = ''
@@ -326,7 +336,9 @@ async function handleUserUpdated() {
 
 async function handleUserDeleted(id: number) {
   selectedEmp.value = null
+  deleteSuccessMessage.value = t('users.deleteSuccess')
   userStore.list.removeFromCurrentPage(id)
+  userStore.list.reset()
   await fetchCurrentPage()
 }
 

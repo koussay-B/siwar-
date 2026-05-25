@@ -1,3 +1,6 @@
+// Fichier backend: .\api\services\EmailService\EmailService.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Net.Mail;
 using Microsoft.Extensions.Options;
 

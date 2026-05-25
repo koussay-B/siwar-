@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\error\Forbidden.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="min-h-[80vh] flex flex-col items-center justify-center text-center space-y-8 p-8 border-4 border-dashed border-destructive/20 rounded-[3rem] bg-destructive/5 m-8">
     <div class="w-24 h-24 rounded-3xl bg-destructive/10 flex items-center justify-center text-destructive border border-destructive/20 shadow-2xl shadow-destructive/10 animate-bounce">
       <ShieldAlert class="w-12 h-12" />
@@ -19,6 +20,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { Button } from '@/components/ui/button';
 import { ShieldAlert } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';

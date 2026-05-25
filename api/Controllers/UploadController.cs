@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\UploadController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.services.CloudinaryService;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

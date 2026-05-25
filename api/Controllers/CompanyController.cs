@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\CompanyController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Security.Cryptography;
 using api.data;
 using api.data.Entities;

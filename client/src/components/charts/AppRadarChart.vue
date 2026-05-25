@@ -7,22 +7,22 @@
 
     <div :style="{ height: height + 'px' }" class="flex items-center justify-center">
       <Radar v-if="data.length" :data="chartData" :options ="opts" />
-      <p v-else class="text-xs text-muted-foreground italic">No data available</p>
+      <p v-else class="text-xs text-muted-foreground italic">{{ t('charts.noDataAvailable') }}</p>
     </div>
 
     <!-- Footer: avg + max -->
     <div v-if="data.length" class="flex items-center justify-between mt-3 pt-3 border-t border-border">
       <div class="flex items-center gap-4">
         <div class="text-center">
-          <p class="text-xs text-muted-foreground font-medium">Avg</p>
+          <p class="text-xs text-muted-foreground font-medium">{{ t('charts.avg') }}</p>
           <p class="text-sm text-slate-800 text-slate-800">{{ avg }}{{ suffix }}</p>
         </div>
         <div class="text-center">
-          <p class="text-xs text-muted-foreground font-medium">Max</p>
+          <p class="text-xs text-muted-foreground font-medium">{{ t('charts.max') }}</p>
           <p class="text-sm text-slate-800 text-emerald-600">{{ max_ }}{{ suffix }}</p>
         </div>
         <div class="text-center">
-          <p class="text-xs text-muted-foreground font-medium">Min</p>
+          <p class="text-xs text-muted-foreground font-medium">{{ t('charts.min') }}</p>
           <p class="text-sm text-slate-800 text-amber-600">{{ min_ }}{{ suffix }}</p>
         </div>
       </div>
@@ -36,6 +36,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import { Radar } from 'vue-chartjs'
 import {
   Chart as ChartJS, RadialLinearScale, PointElement,
@@ -43,6 +44,8 @@ import {
 } from 'chart.js'
 
 ChartJS.register(RadialLinearScale, PointElement, LineElement, Filler, Tooltip)
+
+const { t } = useLocale()
 
 const props = withDefaults(defineProps<{
   data:     { axis: string; value: number }[]
@@ -58,8 +61,10 @@ const props = withDefaults(defineProps<{
   height:   260,
   maxScale: 100,
   suffix:   '%',
-  label:    'Score',
+  label:    undefined,
 })
+
+const resolvedLabel = computed(() => props.label ?? t('charts.score'))
 
 const values = computed(() => props.data.map(d => d.value))
 const avg    = computed(() => Math.round(values.value.reduce((s, v) => s + v, 0) / values.value.length))
@@ -69,7 +74,7 @@ const min_   = computed(() => Math.min(...values.value))
 const chartData = computed(() => ({
   labels: props.data.map(d => d.axis),
   datasets: [{
-    label: props.label,
+    label: resolvedLabel.value,
     data: values.value,
     fill: true,
     backgroundColor: props.color + '28',
@@ -113,7 +118,7 @@ const opts = computed(() => ({
       },
       pointLabels: {
         color: '#a1a1aa',
-        font: { size: 11, weight: '600' as const },
+        font: { size: 11, weight: 'bold' as const },
       },
     },
   },

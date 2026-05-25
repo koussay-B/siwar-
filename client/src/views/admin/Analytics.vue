@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin\Analytics.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
@@ -57,8 +58,8 @@
           <!-- Full-width attempt trend -->
           <AppAreaChart
             :data="attemptTrend"
-            title="Attempt Activity"
-            subtitle="Test attempts over time — last 30 days"
+            :title="t('dashboardCharts.attemptActivity')"
+            :subtitle="t('dashboardCharts.attemptActivityDesc')"
             color="#f97316"
             :height="260"
             :show-range-selector="true"
@@ -68,7 +69,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppPieChart
               :data="rolePieData"
-              title="User Distribution"
+              :title="t('analytics.overviewTab.userDistributionByRole')"
               subtitle="Users by role"
               :size="170"
               cutout="62%"
@@ -76,7 +77,7 @@
             />
             <AppBarChart
               :data="passRateBarData"
-              title="Pass Rate by Company"
+              :title="t('dashboardCharts.passRateByCompany')"
               subtitle="Percentage of passed attempts"
               color="#f97316"
               :height="200"
@@ -143,7 +144,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppPieChart
               :data="rolePieData"
-              title="Role Distribution"
+              :title="t('dashboardCharts.roleDistribution')"
               subtitle="All registered users by role"
               :size="170"
               cutout="62%"
@@ -258,7 +259,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppRadarChart
               :data="companyRadarData"
-              title="Company Performance"
+              :title="t('analytics.companiesTab.companyPerformance')"
               subtitle="Pass rate by company"
               label="Pass Rate"
               color="#f97316"
@@ -267,7 +268,7 @@
             />
             <AppBarChart
               :data="companyMembersData"
-              title="Members per Company"
+              :title="t('dashboardCharts.membersPerCompany')"
               subtitle="Total headcount"
               color="#fb923c"
               :height="240"
@@ -339,7 +340,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppAreaChart
               :data="attemptTrend"
-              title="Attempt Trend"
+              :title="t('dashboardCharts.attemptActivity')"
               subtitle="Submissions over time"
               color="#f97316"
               :height="240"
@@ -347,7 +348,7 @@
             />
             <AppPieChart
               :data="passFail"
-              title="Pass / Fail"
+              :title="t('dashboardCharts.passFailRatio')"
               subtitle="Overall pass ratio"
               :size="160"
               cutout="62%"
@@ -358,7 +359,7 @@
           <!-- Attempt funnel (AppBarChart) -->
           <AppBarChart
             :data="attemptFunnelBar"
-            title="Attempt Funnel"
+            :title="t('analytics.campaignsTab.attemptFunnel')"
             subtitle="Candidates at each stage"
             :height="180"
             :horizontal="true"
@@ -409,6 +410,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -488,10 +490,10 @@ const attemptStatusItems = computed(() => {
   const c = liveStats.value?.attemptStatusCounts ?? { submitted: 0, inProgress: 0, timedOut: 0, abandoned: 0 }
   const total = totalAttemptCount.value || 1
   return [
-    { label: 'Submitted',   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-    { label: 'In Progress', count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-primary',     bar: 'bg-primary' },
-    { label: 'Timed Out',   count: c.timedOut,   pct: Math.round(c.timedOut   / total * 100), dot: 'bg-amber-400',   bar: 'bg-amber-400' },
-    { label: 'Abandoned',   count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
+    { label: t('attempt.status.submitted'),   count: c.submitted,  pct: Math.round(c.submitted  / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+    { label: t('attempt.status.inProgress'), count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-primary',     bar: 'bg-primary' },
+    { label: t('attempt.status.timedOut'),   count: c.timedOut,   pct: Math.round(c.timedOut   / total * 100), dot: 'bg-amber-400',   bar: 'bg-amber-400' },
+    { label: t('attempt.status.abandoned'),  count: c.abandoned,  pct: Math.round(c.abandoned  / total * 100), dot: 'bg-red-400',     bar: 'bg-red-400' },
   ]
 })
 
@@ -530,8 +532,8 @@ const companyRadarData = computed(() =>
 
 // ── Pass/Fail pie (static fallback) ──────────────────────────────────────────
 const passFail = computed(() => [
-  { label: 'Passed', value: 929,  color: '#10b981' },
-  { label: 'Failed', value: 458,  color: '#f43f5e' },
+  { label: t('testResult.passedBadge'), value: 929,  color: '#10b981' },
+  { label: t('testResult.failedBadge'), value: 458,  color: '#f43f5e' },
 ])
 
 // ── Static data (tables / fallbacks) ─────────────────────────────────────────
@@ -572,7 +574,7 @@ const attemptFunnelBar = [
   { label: 'Invited',   value: 1842, color: '#f97316' },
   { label: 'Started',   value: 1654, color: '#0ea5e9' },
   { label: 'Completed', value: 1387, color: '#fb923c' },
-  { label: 'Passed',    value: 929,  color: '#10b981' },
+  { label: t('testResult.passedBadge'), value: 929,  color: '#10b981' },
 ]
 
 const recentCampaigns = [

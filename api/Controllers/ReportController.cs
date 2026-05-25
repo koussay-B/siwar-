@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\ReportController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Linq;
 using System.Threading.Tasks;
 using api.data.Entities;
@@ -68,18 +71,25 @@ namespace api.Controllers
             if (!candidateLinks.Any())
                 return Ok(new { Attempts = new List<object>(), GroupAverageScore = 0, PassRate = 0 });
 
-            // Tentatives soumises — meilleure tentative par candidat
-            var submitted = _repo.CandidateAttempt.GetAllAsQueryable()
-                .Where(a => a.CampaignId == campaignId && a.Status == AttemptStatus.Submitted && a.Enable)
+            // Meilleure soumission par candidat, sinon derniere tentative abandonnee.
+            var reportableAttempts = _repo.CandidateAttempt.GetAllAsQueryable()
+                .Where(a => a.CampaignId == campaignId
+                    && a.Enable
+                    && (a.Status == AttemptStatus.Submitted || a.Status == AttemptStatus.Abandoned))
                 .Include(a => a.Questionnaire)
                 .Include(a => a.Report)
                 .ToList();
 
-            var bestByCandidateId = submitted
+            var bestByCandidateId = reportableAttempts
                 .GroupBy(a => a.CandidateId)
-                .ToDictionary(g => g.Key, g => g.OrderByDescending(a => a.Percentage).First());
+                .ToDictionary(g => g.Key, g => g
+                    .OrderByDescending(a => a.Status == AttemptStatus.Submitted)
+                    .ThenByDescending(a => a.Status == AttemptStatus.Submitted ? a.Percentage : 0)
+                    .ThenByDescending(a => a.StartedAt)
+                    .First());
 
             // Stats calculées uniquement sur les soumissions
+            var submitted = reportableAttempts.Where(a => a.Status == AttemptStatus.Submitted).ToList();
             var groupAverageScore = submitted.Any() ? submitted.Average(a => a.Percentage) : 0;
             var passRate = submitted.Any()
                 ? (submitted.Count(a => a.Passed) / (decimal)submitted.Count) * 100
@@ -104,7 +114,10 @@ namespace api.Controllers
                         status            = a != null ? a.Status.ToString() : cc.Status.ToString(),
                         StartedAt         = a?.StartedAt ?? cc.InvitedAt,
                         SubmittedAt       = a?.SubmittedAt,
-                        hasSubmission     = a != null,
+                        hasSubmission     = a != null && a.Status == AttemptStatus.Submitted,
+                        hasAttempt        = a != null,
+                        tabSwitchCount    = a?.TabSwitchCount ?? 0,
+                        blockedByTabSwitch = a != null && a.Status == AttemptStatus.Abandoned && a.TabSwitchCount > 0,
                         aiStrengths       = a?.Report?.AiStrengths,
                         aiRecommendations = a?.Report?.AiRecommendations,
                         hasAiReport       = a?.Report != null && (a.Report.AiStrengths != null || a.Report.AiRecommendations != null),

@@ -1,3 +1,6 @@
+// Objet constant qui centralise les roles utilises dans le frontend.
+// "as const" force TypeScript a garder les valeurs exactes ('Admin', etc.)
+// au lieu de les generaliser en simple string.
 export const UserRole = {
     Admin: 'Admin',
     CompanyAdmin: 'CompanyAdmin',
@@ -5,10 +8,16 @@ export const UserRole = {
     Condidat: 'Condidat',
 } as const
 
+// Type derive automatiquement depuis l'objet UserRole.
+// Avantage: si on ajoute un role dans UserRole, le type se met a jour aussi.
 export type UserRole = typeof UserRole[keyof typeof UserRole]
 
 /**
- * Returns the background and text color classes for a role avatar.
+ * Retourne les classes Tailwind pour colorer un avatar selon le role.
+ *
+ * Technique:
+ * le switch permet d'associer chaque role a une palette precise.
+ * Le default protege l'interface si le backend renvoie un role inconnu.
  */
 export function getRoleAvatarStyles(role: string | UserRole) {
     switch (role) {
@@ -26,7 +35,10 @@ export function getRoleAvatarStyles(role: string | UserRole) {
 }
 
 /**
- * Returns the color classes for a role chip/badge.
+ * Retourne les classes Tailwind pour un badge/chip de role.
+ *
+ * Meme logique que l'avatar, mais avec des couleurs plus legeres pour un petit
+ * element d'interface.
  */
 export function getRoleChipStyles(role: string | UserRole) {
     switch (role) {
@@ -44,7 +56,10 @@ export function getRoleChipStyles(role: string | UserRole) {
 }
 
 /**
- * Returns the dot color class for a role indicator.
+ * Retourne seulement la couleur du point indicateur.
+ *
+ * Cette fonction est utile quand le composant affiche deja sa propre forme
+ * et a uniquement besoin de la couleur.
  */
 export function getRoleDotClass(role: string | UserRole) {
     switch (role) {

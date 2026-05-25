@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\user\Profile.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="max-w-4xl mx-auto space-y-10">
     <Card class="bg-card shadow-xl border-border overflow-hidden rounded-[2rem]">
       <div class="h-48 bg-gradient-to-r from-primary/80 to-blue-600/80 backdrop-blur-sm relative">
@@ -57,6 +58,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { useAuthStore } from '@/store/authStore';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

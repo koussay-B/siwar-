@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\shared\QuestionnaireLibrary.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-5">
     <AlertDialog v-model:open="isDeleteOpen">
       <AlertDialogContent>
@@ -151,7 +152,7 @@
         <Button
           type="button"
           class="h-8.5 gap-2 rounded-xl text-[11px] font-bold transition-all"
-          :disabled="updatingId === questionnaire.id || !editTitle.trim()"
+          :disabled="updatingId === questionnaire.id || !editTitle.trim()" #trim cherche si espace dans chaine vide
           @click="saveQuestionnaire(questionnaire.id)"
         >
           <Check class="w-3.5 h-3.5" />
@@ -187,6 +188,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowRight, Check, FileText, Pencil, Plus, Trash2, X } from 'lucide-vue-next'

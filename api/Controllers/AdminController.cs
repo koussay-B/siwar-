@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\AdminController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data;
 using api.data.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -6,20 +9,25 @@ using Microsoft.EntityFrameworkCore;
 
 namespace api.Controllers
 {
+    // Controleur reserve a l'administrateur global.
+    // [Authorize(Roles = "Admin")] bloque l'acces aux autres roles.
     [ApiController]
     [Route("api/admin")]
     [Authorize(Roles = "Admin")]
     public class AdminController(ApplicationContext db) : ControllerBase
     {
+        // DbContext EF Core: permet de lire/ecrire dans la base de donnees.
         private readonly ApplicationContext _db = db;
 
         // GET /api/admin/settings
         [HttpGet("settings")]
         public async Task<IActionResult> GetSettings()
         {
+            // Les settings globaux utilisent toujours Id = 1.
             var s = await _db.PlatformSettings.FindAsync(1);
             if (s == null)
             {
+                // Si la ligne n'existe pas encore, on la cree avec des valeurs par defaut.
                 s = new PlatformSettings { Id = 1, UpdatedAt = DateTime.UtcNow };
                 _db.PlatformSettings.Add(s);
                 await _db.SaveChangesAsync();
@@ -31,19 +39,23 @@ namespace api.Controllers
         [HttpPut("settings")]
         public async Task<IActionResult> UpdateSettings([FromBody] PlatformSettings dto)
         {
+            // On charge la ligne unique des settings.
             var s = await _db.PlatformSettings.FindAsync(1);
             if (s == null)
             {
+                // Creation de secours si la ligne a ete supprimee.
                 s = new PlatformSettings { Id = 1 };
                 _db.PlatformSettings.Add(s);
             }
 
+            // Copie champ par champ: on controle exactement ce qui peut etre modifie.
             s.PlatformName      = dto.PlatformName;
             s.Lang              = dto.Lang;
             s.Maintenance       = dto.Maintenance;
             s.PublicRegistration = dto.PublicRegistration;
             s.EmailVerification = dto.EmailVerification;
             s.DefaultRole       = dto.DefaultRole;
+            // Clamp limite la valeur entre 1 et 10 pour eviter une configuration dangereuse.
             s.MaxAttempts       = Math.Clamp(dto.MaxAttempts, 1, 10);
             s.SessionTimeout    = dto.SessionTimeout;
             s.JwtExpiry         = dto.JwtExpiry;
@@ -66,6 +78,8 @@ namespace api.Controllers
         {
             var now = DateTime.UtcNow;
 
+            // ExecuteUpdateAsync modifie directement en base sans charger chaque ligne en memoire.
+            // Ici, on fait un soft delete: Enable = false + DeletedAt.
             await _db.AttemptAnswers
                 .Where(a => a.Enable)
                 .ExecuteUpdateAsync(s => s
@@ -90,11 +104,13 @@ namespace api.Controllers
                     .SetProperty(a => a.Enable, false)
                     .SetProperty(a => a.DeletedAt, now));
 
+            // Les candidats reviennent a l'etat invite.
             await _db.CampaignCandidates
                 .Where(cc => cc.Enable)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(cc => cc.Status, CampaignCandidateStatus.Invited));
 
+            // Les compteurs de campagnes sont remis a zero.
             await _db.Campaigns
                 .Where(c => c.Enable)
                 .ExecuteUpdateAsync(s => s
@@ -109,6 +125,7 @@ namespace api.Controllers
         [HttpPost("archive-campaigns")]
         public async Task<IActionResult> ArchiveCampaigns()
         {
+            // Archive toutes les campagnes non brouillon et pas deja archivees.
             var count = await _db.Campaigns
                 .Where(c => c.Enable
                     && c.Status != CampaignStatus.Draft
@@ -127,6 +144,8 @@ namespace api.Controllers
         {
             var now = DateTime.UtcNow;
 
+            // WipeAll est plus fort que ResetAttempts:
+            // il desactive aussi les candidats de campagne et archive les campagnes.
             await _db.AttemptAnswers
                 .Where(a => a.Enable)
                 .ExecuteUpdateAsync(s => s

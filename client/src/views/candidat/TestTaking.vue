@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\candidat\TestTaking.vue. Le template decrit l'ecran affiche par la route. -->
   <!-- Leave confirmation dialog -->
   <AlertDialog v-model:open="showLeaveDialog">
     <AlertDialogContent>
@@ -137,6 +138,12 @@
             </span>
           </p>
           <h2 class="text-xl  text-slate-800 leading-snug">{{ currentQuestion.title }}</h2>
+          <p
+            v-if="currentQuestion.explanation"
+            class="text-sm text-muted-foreground leading-relaxed rounded-lg border border-border bg-muted/30 px-4 py-3"
+          >
+            {{ currentQuestion.explanation }}
+          </p>
         </div>
 
         <!-- Hint -->
@@ -215,6 +222,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter, onBeforeRouteLeave } from 'vue-router'
 import { useUiStore } from '@/store/uiStore'

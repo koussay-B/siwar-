@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\AiController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
@@ -135,7 +138,7 @@ namespace api.Controllers
             }
         }
 
-        // ── Anthropic API ─────────────────────────────────────────────────────
+        // ──version1 :  Anthropic API ─────────────────────────────────────────────────────
 
         private async Task<List<GeneratedQuestionDto>> CallAnthropicAsync(AiModel model, string apiKey, string system, string user)
         {
@@ -178,7 +181,7 @@ namespace api.Controllers
             return ParseGeneratedQuestions(textContent);
         }
 
-        // ── OpenAI-Compatible API ─────────────────────────────────────────────
+        // ──version2 : OpenAI-Compatible API ─────────────────────────────────────────────
 
         private async Task<List<GeneratedQuestionDto>> CallOpenAiCompatibleAsync(AiModel model, string apiKey, string system, string user)
         {
@@ -227,7 +230,7 @@ namespace api.Controllers
             return ParseGeneratedQuestions(textContent);
         }
 
-        // ── JSON Parser ───────────────────────────────────────────────────────
+        // ── JSON Parser : Découper JSON ───────────────────────────────────────────────────────
 
         private static List<GeneratedQuestionDto> ParseGeneratedQuestions(string rawText)
         {

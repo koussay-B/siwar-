@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\public\Home.vue. Le template decrit l'ecran affiche par la route. -->
  <div class="overflow-x-hidden">
 
     <!-- ═══════════════════════════════════════════════════════ -->
@@ -59,7 +60,7 @@
         <!-- Stats -->
         <div class="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3 animate-fade-in-up" style="animation-delay:320ms">
           <div
-            v-for="(stat, i) in heroStats"
+            v-for="stat in heroStats"
             :key="stat.label"
             class="flex items-center gap-3 rounded-2xl border border-border/50 bg-card/60 backdrop-blur-sm px-5 py-3 hover:border-brand/30 hover:bg-card/80 transition-all duration-300"
           >
@@ -87,7 +88,7 @@
             </div>
             <div class="flex-1 mx-3 h-6 rounded-full bg-background/60 border border-border/40 flex items-center px-3 gap-2">
               <div class="h-2 w-2 rounded-full bg-green-500/60 shrink-0" />
-              <span class="text-[10px] text-muted-foreground font-mono">app.candidatapp.com/dashboard</span>
+              <span class="text-[10px] text-muted-foreground font-mono">app.evalo.me/dashboard</span>
             </div>
           </div>
           <!-- App UI mockup -->
@@ -482,6 +483,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import {
@@ -504,7 +506,7 @@ const previewStatCards = ['247', '1.2K', '94%', '12']
 
 const trustedBy = [
   'TechVision  •', 'InnoGroup  •', 'GlobalHR  •', 'NexaTech  •', 'BrightHire  •',
-  'TalentFirst  •', 'PeakRecruit  •', 'FutureTalent  •',
+  'SkillCheck  •', 'EvalCore  •', 'FutureSkills  •',
 ]
 
 const assessmentMocks = [

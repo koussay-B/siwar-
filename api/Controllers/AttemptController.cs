@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\AttemptController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -134,7 +137,6 @@ namespace api.Controllers
                 candidateLink.Status = CampaignCandidateStatus.InProgress;
                 _db.CampaignCandidates.Update(candidateLink);
                 await _db.SaveChangesAsync();
-                await _realtimeService.BroadcastDataChangedAsync("attempt", "started", campaign.CompanyId, campaign.Id, user.Id);
             }
 
             var newAttempt = new CandidateAttempt
@@ -151,6 +153,7 @@ namespace api.Controllers
             };
 
             var created = await _repo.CandidateAttempt.Create(newAttempt);
+            await _realtimeService.BroadcastDataChangedAsync("attempt", "started", campaign.CompanyId, campaign.Id, user.Id);
 
             return Ok(new {
                 attemptId           = created.Id,

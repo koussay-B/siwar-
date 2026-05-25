@@ -1,3 +1,6 @@
+// Fichier backend: .\api\dtos\request\RejectCompanyRequestDto.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.ComponentModel.DataAnnotations;
 
 namespace api.DTOs.request

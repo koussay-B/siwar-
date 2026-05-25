@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\BaseApiController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.Helper;
 using Microsoft.AspNetCore.Mvc;
 

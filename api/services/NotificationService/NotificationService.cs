@@ -1,3 +1,6 @@
+// Fichier backend: .\api\services\NotificationService\NotificationService.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data.Entities;
 using api.data.Repositories;
 using api.SignalR;

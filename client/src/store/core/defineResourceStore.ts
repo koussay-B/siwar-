@@ -7,21 +7,24 @@ import type { SingleFetchResult }        from './useSingleResource'
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface ResourceStoreOptions<T, P extends object, Id = string | number> {
-  /** Pinia store id, e.g. 'company' */
+  /** Identifiant Pinia du store, par exemple 'company'. */
   id: string
-  /** Fetches a paginated list */
+  /** Fonction API qui charge une liste paginee. */
   fetchList: (params: PagedParams<P>) => Promise<FetchResult<T>>
-  /** Fetches a single entity by id */
+  /** Fonction API qui charge un seul element par id. */
   fetchOne:  (id: Id) => Promise<SingleFetchResult<T>>
-  /** Optional: how to serialise filter params (excluding pageNumber) into a cache key */
+  /** Optionnel: transforme les filtres en cle de cache. */
   toFilterKey?: (params: P) => string
 }
 
 // ─── Factory ──────────────────────────────────────────────────────────────────
 
 /**
- * Creates a fully typed Pinia store that owns both a paginated list state
- * and a single-entity state for the same resource type.
+ * Cree un store Pinia type qui possede a la fois:
+ * - une liste paginee
+ * - un detail d'entite unique
+ *
+ * Cette factory evite de repeter le meme code pour plusieurs ressources.
  *
  * @example
  * export const useCompanyStore = defineResourceStore<Company, CompanySearchParams, string>({
@@ -37,20 +40,20 @@ export function defineResourceStore<T, P extends object, Id = string | number>({
   toFilterKey,
 }: ResourceStoreOptions<T, P, Id>) {
   return defineStore(id, () => {
-    // ── List (paginated) ──────────────────────────────────────────────────
+    // Ressource liste paginee.
     const list = usePaginatedResource<T, P>(fetchList, toFilterKey)
 
-    // ── Single (by id) ────────────────────────────────────────────────────
+    // Ressource detail par id.
     const single = useSingleResource<T, Id>(fetchOne)
 
-    // ── Combined reset ────────────────────────────────────────────────────
+    // Reset commun pour vider liste + detail.
     function resetAll() {
       list.reset()
       single.reset()
     }
 
     return {
-      // ── list namespace ──────────────────────────────────────────────────
+      // Namespace liste.
       list: {
         state:        list.state,
         isLoading:    list.isLoading,
@@ -68,7 +71,7 @@ export function defineResourceStore<T, P extends object, Id = string | number>({
         reset:        list.reset,
       },
 
-      // ── single namespace ─────────────────────────────────────────────────
+      // Namespace detail.
       single: {
         state:        single.state,
         currentId:    single.currentId,

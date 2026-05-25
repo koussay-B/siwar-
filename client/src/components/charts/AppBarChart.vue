@@ -10,14 +10,14 @@
     <div :style="{ height: height + 'px' }">
       <Bar v-if="hasData" :data="chartData" :options="opts" />
       <div v-else class="h-full flex items-center justify-center text-xs text-muted-foreground italic">
-        No data available
+        {{ t('charts.noDataAvailable') }}
       </div>
     </div>
 
     <div v-if="hasData" class="flex items-center justify-between mt-4 pt-3 border-t border-border">
       <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
         <span class="w-2.5 h-2.5 rounded-sm shrink-0" :style="{ backgroundColor: color }" />
-        <span>{{ subtitle ?? title ?? 'Values' }}</span>
+        <span>{{ subtitle ?? title ?? t('charts.values') }}</span>
       </div>
     
     </div>
@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS, CategoryScale, LinearScale,
@@ -33,6 +34,8 @@ import {
 } from 'chart.js'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, BarController, Tooltip)
+
+const { t } = useLocale()
 
 interface BarItem { label: string; value: number; color?: string }
 

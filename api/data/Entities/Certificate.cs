@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\Certificate.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;

@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\PlatformSettings.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.data.Entities
 {
     public class PlatformSettings

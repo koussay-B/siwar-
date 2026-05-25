@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\SeedData.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 
 using api.data.Entities;
 using Microsoft.AspNetCore.Identity;

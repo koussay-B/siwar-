@@ -1,3 +1,6 @@
+// Fichier backend: .\api\dtos\response\UserDto.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.DTOs.response
 {
     public class UserDto

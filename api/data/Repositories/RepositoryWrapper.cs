@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Repositories\RepositoryWrapper.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data.Entities;
 using api.data.Repositories.CompanyRepo;
 using api.data.Repositories.NotificationRepo;

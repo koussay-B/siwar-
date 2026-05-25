@@ -1,3 +1,8 @@
+// Barrel file:
+// ce fichier re-exporte toutes les APIs pour permettre des imports plus courts.
+// Exemple:
+// import { loginApi, getCompaniesApi } from '@utils/api'
+// au lieu d'importer chaque fichier API separement.
 export * from './auth.api'
 export * from './company.api'
 export * from './user.api'

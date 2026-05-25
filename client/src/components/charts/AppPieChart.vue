@@ -11,14 +11,14 @@
         <Pie v-if="hasData" :data="chartData" :options="opts" />
         <div v-else class="h-full w-full flex items-center justify-center">
           <div class="w-full h-full rounded-full bg-muted/40 flex items-center justify-center">
-            <span class="text-xs text-muted-foreground italic">No data</span>
+            <span class="text-xs text-muted-foreground italic">{{ t('charts.noData') }}</span>
           </div>
         </div>
 
         <!-- Center label (total) -->
         <div v-if="hasData && showTotal" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
           <span class="text-2xl text-foreground">{{ totalValue }}</span>
-          <span class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Total</span>
+          <span class="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{{ t('charts.total') }}</span>
         </div>
       </div>
 
@@ -50,10 +50,13 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useLocale } from '@/composables/useLocale'
 import { Pie } from 'vue-chartjs'
 import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js'
 
 ChartJS.register(ArcElement, Tooltip)
+
+const { t } = useLocale()
 
 const PALETTE = [
   '#6366f1', '#10b981', '#f59e0b', '#3b82f6',

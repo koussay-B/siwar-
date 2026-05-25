@@ -1,3 +1,6 @@
+// Fichier backend: .\api\services\RealtimeService\RealtimeService.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.SignalR;
 using Microsoft.AspNetCore.SignalR;
 

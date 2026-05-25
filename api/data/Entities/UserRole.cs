@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\UserRole.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.data.Entities
 {
     public enum UserRole

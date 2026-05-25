@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin\company\Companies.vue. Le template decrit l'ecran affiche par la route. -->
 
   <!-- ── Create / Edit Sheet ────────────────────────────────────── -->
   <Sheet v-model:open="isFormOpen">
@@ -540,6 +541,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { Input } from '@/components/ui/input'

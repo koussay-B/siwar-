@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\Notification.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json.Serialization;
 using api.data.Entities;

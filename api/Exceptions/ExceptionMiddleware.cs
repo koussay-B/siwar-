@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Exceptions\ExceptionMiddleware.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 
 using System.Net;
 using System.Text.Json;

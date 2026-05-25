@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Repositories\QuestionnaireRepo\QuestionnaireRepository.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;

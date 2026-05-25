@@ -1,3 +1,4 @@
+// Utilisateur minimal stocke dans l'authStore apres connexion.
 export interface User {
     id?: number
     userName: string
@@ -9,6 +10,7 @@ export interface User {
     companyId?: number | null
 }
 
+// Ligne utilisateur affichee dans les listes d'administration.
 export interface UserListItem {
     id: number
     userName: string
@@ -22,6 +24,7 @@ export interface UserListItem {
     companyLogo?: string | null
 }
 
+// Payload de modification d'un utilisateur gere par l'admin.
 export interface UpdateManagedUserPayload {
     userName: string
     email: string
@@ -29,6 +32,8 @@ export interface UpdateManagedUserPayload {
     isActive: boolean
 }
 
+// Statistiques associees a un utilisateur.
+// Beaucoup de champs sont optionnels car leur presence depend du role consulte.
 export interface ManagedUserStats {
     totalAttempts?: number
     passedAttempts?: number

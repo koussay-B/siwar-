@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Helper\CompanySearchParams.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.Helper;
 
 public class CompanySearchParams : PagingParams

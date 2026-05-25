@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Helper\PaginatedResult.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using Microsoft.EntityFrameworkCore;
 
 namespace api.Helper;

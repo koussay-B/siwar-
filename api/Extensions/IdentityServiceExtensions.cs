@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Extensions\IdentityServiceExtensions.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 
 using System.Text;
 using api.data;

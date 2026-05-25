@@ -1,6 +1,8 @@
 import http from '@utils/http'
 import type { AiModelItem, AiModelPayload, TestAiModelPayload, TestAiModelResult } from '@utils/models'
 
+// Helper de gestion d'erreur: cache le detail technique Axios et renvoie un
+// message utilisable directement dans l'interface.
 function extractError(err: unknown, fallback: string): string {
   const e   = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -9,6 +11,7 @@ function extractError(err: unknown, fallback: string): string {
     : (raw as { message?: string })?.message ?? fallback
 }
 
+/** Charge la liste des modeles IA configures dans la plateforme. */
 export async function getAiModelsApi() {
   try {
     const res = await http.get<AiModelItem[]>('/ai-model')
@@ -18,6 +21,7 @@ export async function getAiModelsApi() {
   }
 }
 
+/** Cree une nouvelle configuration de modele IA. */
 export async function createAiModelApi(payload: AiModelPayload) {
   try {
     const res = await http.post<AiModelItem>('/ai-model', payload)
@@ -27,6 +31,7 @@ export async function createAiModelApi(payload: AiModelPayload) {
   }
 }
 
+/** Modifie une configuration IA existante. */
 export async function updateAiModelApi(id: number, payload: AiModelPayload) {
   try {
     const res = await http.put<AiModelItem>(`/ai-model/${id}`, payload)
@@ -36,6 +41,7 @@ export async function updateAiModelApi(id: number, payload: AiModelPayload) {
   }
 }
 
+/** Supprime une configuration IA. */
 export async function deleteAiModelApi(id: number) {
   try {
     await http.delete(`/ai-model/${id}`)
@@ -45,6 +51,11 @@ export async function deleteAiModelApi(id: number) {
   }
 }
 
+/**
+ * Definit le modele IA par defaut.
+ *
+ * Le backend retourne normalement le modele mis a jour.
+ */
 export async function setDefaultAiModelApi(id: number) {
   try {
     const res = await http.put<AiModelItem>(`/ai-model/${id}/set-default`)
@@ -54,6 +65,9 @@ export async function setDefaultAiModelApi(id: number) {
   }
 }
 
+/**
+ * Teste une configuration de modele sans forcement la sauvegarder.
+ */
 export async function testAiModelApi(payload: TestAiModelPayload) {
   try {
     const res = await http.post<TestAiModelResult>('/ai-model/test-inline', payload)

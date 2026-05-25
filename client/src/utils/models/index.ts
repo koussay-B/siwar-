@@ -1,3 +1,6 @@
+// Barrel des modeles.
+// Il permet d'importer tous les types depuis un seul chemin:
+// import type { User, Company, CampaignItem } from '@utils/models'
 export * from './user.model'
 export * from './company.model'
 export * from './theme.model'

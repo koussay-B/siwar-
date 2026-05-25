@@ -1,12 +1,16 @@
 <template>
+  <!-- Vue de page: .\client\src\views\formateur\Employees.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
-    <!-- ── Add Employee Sheet ───────────────────────────────────────── -->
+    <!-- Feuille laterale pour inviter un candidat.
+         Quand l'invitation reussit, on recharge la page courante. -->
     <AddEmployeeSheet
       v-model:open="isAddOpen"
       @invited="fetchCurrentPage"
     />
 
+    <!-- Feuille de detail utilisateur.
+         Elle est reutilisee pour voir le profil ou lancer l'action delete. -->
     <UserDetailsSheet
       v-model:open="isDetailOpen"
       :user="selectedEmp?.source ?? null"
@@ -16,7 +20,7 @@
       @deleted="handleUserDeleted"
     />
 
-    <!-- Page Header -->
+    <!-- En-tete de page: titre + bouton d'ajout. -->
     <div class="flex items-end justify-between gap-4">
       <div>
         <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-primary/60 mb-1">
@@ -36,7 +40,14 @@
       </Button>
     </div>
 
-    <!-- Permission Info Banner -->
+    <div
+      v-if="deleteSuccessMessage"
+      class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-semibold text-emerald-700"
+    >
+      {{ deleteSuccessMessage }}
+    </div>
+
+    <!-- Bandeau informatif: explique les permissions du formateur. -->
     <div class="flex items-start gap-2.5 px-3 py-2 rounded-lg border border-blue-200/60 bg-blue-50/50 text-slate-800">
       <Info class="w-3.5 h-3.5 mt-0.5 shrink-0 opacity-80" />
       
@@ -45,7 +56,7 @@
       </p>
     </div>
 
-    <!-- Stats Bar -->
+    <!-- Statistiques rapides calculees depuis les donnees affichees. -->
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 ">
       <div class="px-4 py-3 rounded-xl border border-border bg-[#F5F4F2]  flex items-center gap-3">
         <div class="w-9 h-9 rounded-lg bg-[#F5F4F2]  flex items-center justify-center">
@@ -78,7 +89,8 @@
       </div>
     </div>
 
-    <!-- Search + Role Filter -->
+    <!-- Recherche texte + filtre par role.
+         Ces valeurs declenchent ensuite un fetch pagine dans le script. -->
     <div class="flex flex-wrap gap-3 items-center">
       <div class="relative flex-1 min-w-[200px] max-w-sm">
         <Search class="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -100,12 +112,12 @@
       </Select>
     </div>
 
-    <!-- Shimmer grid -->
+    <!-- Etat loading: cartes squelette pendant le chargement API. -->
     <div v-if="userStore.list.isLoading" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
       <EmployeeCardShimmer v-for="i in pageSize" :key="i" />
     </div>
 
-    <!-- Error -->
+    <!-- Etat erreur: affiche si le store list est en status error. -->
     <div
       v-else-if="userStore.list.isError"
       class="rounded-xl border border-destructive/30 bg-destructive/5 px-5 py-4 text-sm text-destructive font-medium"
@@ -113,7 +125,7 @@
       {{ t('common.loadError') }}
     </div>
 
-    <!-- Cards Grid -->
+    <!-- Grille principale: chaque UserListItem est transforme en EmployeeCardData. -->
     <div
       v-else-if="mappedEmployees.length > 0"
       class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 "
@@ -125,7 +137,8 @@
         :show-company="false"
       >
         <template #actions>
-          <!-- Only Candidat cards get actions (Formateur cards are view-only) -->
+          <!-- Seuls les candidats ont des actions ici.
+               Les formateurs sont affiches en lecture seule. -->
           <DropdownMenu v-if="emp.role === UserRole.Condidat">
             <DropdownMenuTrigger as-child>
               <button
@@ -154,7 +167,7 @@
       </EmployeeCard>
     </div>
 
-    <!-- Empty State -->
+    <!-- Etat vide: aucune donnee apres filtres/recherche. -->
     <EmptyData
       v-else-if="userStore.list.hasData"
       :icon="UsersIcon"
@@ -170,7 +183,7 @@
       </button>
     </EmptyData>
 
-    <!-- Footer: 3-column — count | paginator | size-select -->
+    <!-- Pied de liste: compteur | pagination | choix du nombre par page. -->
     <div v-if="userStore.list.meta" class="grid grid-cols-3 items-center gap-2">
       <p class="text-xs text-muted-foreground">
         {{ t('common.showing') }} {{ mappedEmployees.length }}
@@ -208,6 +221,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, watch, onMounted } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 import { Input } from '@/components/ui/input'
@@ -232,21 +246,36 @@ import { UserRole } from '@/utils/roles'
 import Button from '@/components/ui/button/Button.vue'
 
 const { t } = useLocale()
+
+// useTableQuery synchronise page/size/search avec les query params de l'URL.
+// Exemple: ?page=2&size=10&search=amine
 const { page: currentPage, size: pageSize, search: searchQuery, resetPage } = useTableQuery()
+
+// Filtre local par role. "all" signifie aucun filtre role envoye a l'API.
 const roleFilter = ref('all')
+
+// Store utilisateurs: expose list.fetchPage, list.currentItems, meta, etc.
 const userStore  = useUserStore()
 
-// ─── Data mapping ──────────────────────────────────────────────────────────
+// Mapping des donnees API vers le format attendu par EmployeeCard.
 
 interface Employee extends EmployeeCardData {
+  // On garde l'objet source complet pour l'envoyer a UserDetailsSheet.
   source: UserListItem
 }
 
+/**
+ * Transforme un utilisateur API en donnees de carte.
+ *
+ * Cette couche d'adaptation evite que EmployeeCard depende directement du
+ * modele backend UserListItem.
+ */
 function toCardData(u: UserListItem): Employee {
   return {
     id:       u.id,
     name:     u.userName,
     email:    u.email,
+    // Initiales: on prend les premieres lettres du nom, en majuscule.
     initials: u.userName.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2),
     role:     u.role as UserRole,
     active:   u.isActive,
@@ -256,14 +285,21 @@ function toCardData(u: UserListItem): Employee {
   }
 }
 
+// Liste affichee par le template, recalculée quand currentItems change.
 const mappedEmployees = computed<Employee[]>(() => userStore.list.currentItems.map(toCardData))
 
-// Stats from current page items
+// Statistiques calculees sur la page courante.
+// Attention: ce ne sont pas des totaux globaux serveur, seulement les cartes affichees.
 const candidatCount  = computed(() => mappedEmployees.value.filter(e => e.role === UserRole.Condidat).length)
 const formateurCount = computed(() => mappedEmployees.value.filter(e => e.role === UserRole.Formateur).length)
 
-// ─── Data fetching ─────────────────────────────────────────────────────────
+// Chargement des donnees.
 
+/**
+ * Charge la page courante avec les filtres actifs.
+ *
+ * Les valeurs undefined ne sont pas envoyees comme vrais filtres au backend.
+ */
 async function fetchCurrentPage() {
   await userStore.list.fetchPage({
     pageNumber:     currentPage.value,
@@ -275,46 +311,77 @@ async function fetchCurrentPage() {
   })
 }
 
+// Chargement initial quand la vue est montee.
 onMounted(fetchCurrentPage)
+
+// Si la page ou la taille change, on recharge immediatement.
 watch([currentPage, pageSize], fetchCurrentPage)
+
+// Recherche debouncee: on attend 350ms apres la frappe avant de charger.
+// Cela evite un appel API a chaque caractere tape.
 watchDebounced(searchQuery, () => {
   if (currentPage.value > 1) resetPage()
   else fetchCurrentPage()
 }, { debounce: 350 })
+
+// Quand le role change, on revient page 1 ou on recharge la page courante.
 watch(roleFilter, () => {
   if (currentPage.value > 1) resetPage()
   else fetchCurrentPage()
 })
+
+// Protection: si une suppression reduit le nombre de pages, on ramene la page
+// courante dans la limite disponible.
 watch(() => userStore.list.meta?.totalPages, (max) => {
   if (max && currentPage.value > max) currentPage.value = max
 })
 
-// ─── UI state ──────────────────────────────────────────────────────────────
+// Etat UI local.
 
+// Controle l'ouverture de la feuille d'ajout.
 const isAddOpen    = ref(false)
-const isDetailOpen = ref(false)
-const selectedEmp  = ref<Employee | null>(null)
-const detailAction = ref<'delete' | null>(null)
 
+// Controle l'ouverture de la feuille de detail.
+const isDetailOpen = ref(false)
+
+// Utilisateur actuellement selectionne.
+const selectedEmp  = ref<Employee | null>(null)
+
+// Action initiale transmise a UserDetailsSheet, par exemple ouvrir directement
+// le mode suppression.
+const detailAction = ref<'delete' | null>(null)
+const deleteSuccessMessage = ref<string | null>(null)
+
+/** Vide les filtres de recherche et de role. */
 function clearFilters() {
   searchQuery.value = ''
   roleFilter.value  = 'all'
   resetPage()
 }
 
+// Quand la feuille de detail se ferme, on nettoie l'action initiale.
 watch(isDetailOpen, (open) => {
   if (!open) detailAction.value = null
 })
 
+/** Ouvre la feuille de detail pour un employe donne. */
 function openDetail(emp: Employee, action: 'delete' | null = null) {
   selectedEmp.value = emp
   detailAction.value = action
   isDetailOpen.value = true
 }
 
+/**
+ * Apres suppression:
+ * - on vide la selection,
+ * - on retire l'utilisateur de la page courante,
+ * - puis on refetch pour rester synchronise avec le backend.
+ */
 async function handleUserDeleted(id: number) {
   selectedEmp.value = null
+  deleteSuccessMessage.value = t('users.deleteSuccess')
   userStore.list.removeFromCurrentPage(id)
+  userStore.list.reset()
   await fetchCurrentPage()
 }
 </script>

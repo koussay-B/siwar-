@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin-company\Themes.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Detail Sheet (theme or subtheme) ───────────────────────── -->
@@ -85,15 +86,6 @@
     </div>
   </div>
 
-  <div class="rounded-2xl border border-[#D6D3D1]/50 bg-[#F1EFEC] p-4 flex items-center gap-3 shadow-[0_2px_8_rgba(0,0,0,0.02)]">
-    <div class="h-10 w-10 rounded-xl bg-orange-100/50 flex items-center justify-center shrink-0">
-      <BookOpen class="w-4.5 h-4.5 text-orange-600" />
-    </div>
-    <div>
-      <div class="text-xl text-slate-800 text-slate-800">{{ store.totalQuestions }}</div>
-      <div class="text-xs text-slate-500 font-medium">{{ t('themes.statQuestions') }}</div>
-    </div>
-  </div>
 </div>
 
     <!-- ── Search ──────────────────────────────────────────────────── -->
@@ -173,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Input } from '@/components/ui/input'
@@ -201,6 +194,7 @@ const currentUserId = computed(() => auth.state.user?.id ?? undefined)
 const searchQuery   = ref('')
 
 // ── Sheet / dialog state ────────────────────────────────────────────────────
+//Local UI State
 const isDetailOpen      = ref(false)
 const isFormOpen        = ref(false)
 const isDeleteOpen      = ref(false)

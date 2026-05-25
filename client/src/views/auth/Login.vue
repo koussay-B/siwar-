@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref } from 'vue'
 import { useAuthStore } from '@/store/authStore'
 import { useRouter, RouterLink } from 'vue-router'
@@ -35,6 +36,7 @@ const isDev = import.meta.env.DEV
 </script>
 
 <template>
+  <!-- Vue de page: .\client\src\views\auth\Login.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="relative flex min-h-svh w-full items-center justify-center p-6 md:p-10 overflow-hidden bg-slate-50">
     
     <!-- ── Background Orbs ── -->

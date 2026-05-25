@@ -2,25 +2,31 @@ import { ref } from 'vue'
 import type { CertificateItem } from '@/utils/models'
 
 /**
- * Shared composable — renders the certificate design into an off-screen
- * container and triggers an html2pdf download. Works from any page without
- * requiring navigation to CertificatePage.
+ * Composable partage pour telecharger un certificat en PDF.
+ *
+ * Technique:
+ * on construit le HTML du certificat hors ecran, puis html2pdf le transforme
+ * en fichier PDF sans devoir naviguer vers une page dediee.
  */
 export function useCertificateDownload() {
-  const downloading = ref<number | null>(null)   // holds cert.id while downloading
+  // Contient l'id du certificat en cours de telechargement.
+  // null signifie qu'aucun telechargement n'est en cours.
+  const downloading = ref<number | null>(null)
 
-  // ── helpers ────────────────────────────────────────────────────────────────
+  // Retourne un libelle selon le pourcentage obtenu.
   function scoreLabel(p: number) {
     if (p >= 90) return 'with Distinction'
     if (p >= 75) return 'with Merit'
     return 'with Completion'
   }
 
+  // Formate une date ISO en date lisible sur le certificat.
   function fmt(iso: string) {
     return new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
   }
 
-  // ── certificate HTML builder ───────────────────────────────────────────────
+  // Construit le HTML complet du certificat.
+  // Le style est inline pour que html2canvas/html2pdf capture un rendu stable.
   function buildCertificateHTML(cert: CertificateItem): string {
     const company  = cert.companyName || 'EVALO.me'
     const score    = cert.percentage.toFixed(1)
@@ -166,20 +172,25 @@ export function useCertificateDownload() {
     `
   }
 
-  // ── main download function ─────────────────────────────────────────────────
+  /**
+   * Fonction principale de telechargement.
+   *
+   * Elle cree un element temporaire hors ecran, genere le PDF, puis nettoie le DOM.
+   */
   async function downloadCertificate(cert: CertificateItem) {
+    // Evite les doubles clics qui lanceraient plusieurs generations PDF.
     if (downloading.value !== null) return
     downloading.value = cert.id
 
-    // Mount off-screen so Google Fonts have a chance to be applied
+    // Montage hors ecran: le contenu existe dans le DOM mais n'est pas visible.
     const wrapper = document.createElement('div')
     wrapper.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1120px;height:793px;background:#fff;'
     wrapper.innerHTML = buildCertificateHTML(cert)
     document.body.appendChild(wrapper)
 
-    // Collect every page stylesheet/style that carries oklch() tokens.
-    // We temporarily detach them before html2canvas clones the document so it
-    // never sees oklch values.  They are restored in the finally block.
+    // html2canvas peut mal supporter certains tokens CSS modernes comme oklch().
+    // On retire temporairement les styles globaux pendant la capture PDF, puis
+    // on les restaure dans le finally.
     type Stashed = { parent: ParentNode; node: Element; before: ChildNode | null }
     const stashed: Stashed[] = []
     document.querySelectorAll<Element>(
@@ -192,9 +203,10 @@ export function useCertificateDownload() {
     })
 
     try {
+      // Import dynamique: la librairie lourde est chargee seulement au besoin.
       const html2pdf = (await import('html2pdf.js')).default
 
-      // Small delay so Google Fonts load inside the off-screen wrapper
+      // Petit delai pour laisser les polices Google se charger.
       await new Promise(r => setTimeout(r, 600))
 
       const el = wrapper.querySelector('div[style]') as HTMLElement
@@ -209,7 +221,7 @@ export function useCertificateDownload() {
     } catch (e) {
       console.error('Certificate download failed', e)
     } finally {
-      // Restore page stylesheets in original DOM order
+      // Restaure les styles globaux dans leur ordre original et nettoie le DOM.
       stashed.forEach(({ parent, node, before }) => parent.insertBefore(node, before))
       document.body.removeChild(wrapper)
       downloading.value = null

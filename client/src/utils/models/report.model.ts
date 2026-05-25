@@ -1,3 +1,4 @@
+// Ligne de tentative dans un rapport de campagne.
 export interface CampaignReportAttempt {
   id: number
   candidateId: number
@@ -15,8 +16,13 @@ export interface CampaignReportAttempt {
   aiRecommendations?: string | null
   hasAiReport?: boolean
   hasSubmission?: boolean
+  hasAttempt?: boolean
+  tabSwitchCount?: number
+  blockedByTabSwitch?: boolean
 }
 
+// Donnees globales du rapport de campagne.
+// attempts detaille chaque tentative; les deux autres champs servent aux KPI.
 export interface CampaignReportData {
   attempts: CampaignReportAttempt[]
   groupAverageScore: number

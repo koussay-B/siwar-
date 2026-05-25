@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Repositories\AttemptReportRepo\IAttemptReportRepository.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Threading.Tasks;
 using api.data.Entities;
 

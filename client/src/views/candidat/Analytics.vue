@@ -1,10 +1,11 @@
 <template>
+  <!-- Vue de page: .\client\src\views\candidat\Analytics.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
     <div>
-      <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">Candidat Panel</p>
-      <h1 class="text-3xl font-black tracking-tight text-foreground">My </h1>
+      <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-1.5">{{ t('dashboardCharts.candidatPanel') }}</p>
+      <h1 class="text-3xl font-black tracking-tight text-foreground">{{ t('dashboardCharts.myAnalytics') }}</h1>
     </div>
 
     <!-- ── KPI Strip ──────────────────────────────────────────────────────── -->
@@ -51,8 +52,8 @@
           <!-- Attempt activity area chart -->
           <AppAreaChart
             :data="stats?.attemptTrend ?? []"
-            title="My Attempt Activity"
-            subtitle="Test submissions over the last 30 days"
+            :title="t('dashboardCharts.candidateActivity')"
+            :subtitle="t('dashboardCharts.attemptActivityDesc')"
             color="#6366f1"
             :height="260"
             :show-range-selector="true"
@@ -62,7 +63,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <AppPieChart
               :data="passFailPieData"
-              title="Pass / Fail Ratio"
+              :title="t('dashboardCharts.passFailRatio')"
               subtitle="All my submitted attempts"
               :size="160"
               cutout="62%"
@@ -71,12 +72,12 @@
 
             <!-- Score summary card -->
             <div class="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between gap-5">
-              <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Score Summary</p>
+              <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{{ t('dashboardCharts.scoreSummary') }}</p>
               <div class="space-y-4">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-medium text-foreground flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> Avg Score
+                      <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block" /> {{ t('analytics.kpis.avgScore') }}
                     </span>
                     <span class="text-xs font-black tabular-nums text-emerald-600">
                       <span v-if="loading">—</span>
@@ -93,7 +94,7 @@
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-medium text-foreground flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block" /> Pass Rate
+                      <span class="w-2 h-2 rounded-full bg-indigo-500 inline-block" /> {{ t('dashboardCharts.passRate') }}
                     </span>
                     <span class="text-xs font-black tabular-nums text-indigo-600">
                       <span v-if="loading">—</span>
@@ -110,7 +111,7 @@
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-medium text-foreground flex items-center gap-1.5">
-                      <span class="w-2 h-2 rounded-full bg-amber-400 inline-block" /> Completion Rate
+                      <span class="w-2 h-2 rounded-full bg-amber-400 inline-block" /> {{ t('dashboardCharts.completionRate') }}
                     </span>
                     <span class="text-xs font-black tabular-nums text-amber-600">
                       <span v-if="loading">—</span>
@@ -135,7 +136,7 @@
           <!-- Bar chart of scores by campaign -->
           <AppBarChart
             :data="scoreBarData"
-            title="Score per Campaign"
+            :title="t('dashboardCharts.scorePerCampaign')"
             subtitle="Your latest results per test"
             color="#6366f1"
             :height="Math.max(180, (stats?.scoresByCampaign?.length ?? 3) * 42)"
@@ -144,15 +145,15 @@
 
           <!-- Results table -->
           <div v-if="stats?.scoresByCampaign?.length">
-            <h2 class="text-[11px] font-bold uppercase tracking-widest text-foreground mb-4">All Results</h2>
+            <h2 class="text-[11px] font-bold uppercase tracking-widest text-foreground mb-4">{{ t('dashboardCharts.allResults') }}</h2>
             <div class="border border-border rounded-xl overflow-hidden">
               <table class="w-full text-sm">
                 <thead>
                   <tr class="border-b border-border bg-muted/30">
-                    <th class="text-left px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Campaign</th>
-                    <th class="text-right px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Score</th>
-                    <th class="text-center px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Result</th>
-                    <th class="text-right px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hidden sm:table-cell">Date</th>
+                    <th class="text-left px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{{ t('analytics.campaignsTab.campaign') }}</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{{ t('charts.score') }}</th>
+                    <th class="text-center px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{{ t('common.result') }}</th>
+                    <th class="text-right px-5 py-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hidden sm:table-cell">{{ t('common.date') }}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
@@ -173,7 +174,7 @@
                       >
                         <CheckCircle2 v-if="r.passed" class="w-3 h-3" />
                         <XCircle v-else class="w-3 h-3" />
-                        {{ r.passed ? 'Passed' : 'Failed' }}
+                        {{ r.passed ? t('testResult.passedBadge') : t('testResult.failedBadge') }}
                       </span>
                     </td>
                     <td class="px-5 py-3.5 text-right text-muted-foreground text-xs hidden sm:table-cell">{{ formatDate(r.submittedAt) }}</td>
@@ -185,7 +186,7 @@
 
           <div v-else-if="!loading" class="flex flex-col items-center justify-center gap-3 py-16 text-center">
             <ClipboardList class="w-10 h-10 text-muted-foreground/30" />
-            <p class="text-sm font-medium text-muted-foreground">No completed tests yet.</p>
+            <p class="text-sm font-medium text-muted-foreground">{{ t('charts.noDataAvailable') }}</p>
             <router-link to="/candidat/tests" class="text-xs text-muted-foreground underline hover:text-foreground">
               Go to my tests →
             </router-link>
@@ -198,7 +199,7 @@
           <!-- Radar chart: my stats -->
           <AppRadarChart
             :data="radarData"
-            title="My Performance Overview"
+            :title="t('dashboardCharts.myPerformance')"
             subtitle="A snapshot of your test activity and achievements"
             :height="320"
           />
@@ -226,9 +227,9 @@
           <!-- Certificates section -->
           <div class="rounded-2xl border border-border bg-card p-5">
             <div class="flex items-center justify-between mb-4">
-              <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">Certificates Earned</p>
+              <p class="text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{{ t('dashboardCharts.certificatesEarned') }}</p>
               <router-link to="/candidat/certificates" class="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground font-medium">
-                View all <ArrowRight class="w-3 h-3" />
+                {{ t('dashboard.viewAll') }} <ArrowRight class="w-3 h-3" />
               </router-link>
             </div>
             <div v-if="loading">
@@ -259,8 +260,10 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
+import { useLocale } from '@/composables/useLocale'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getCandidatStatsApi, type CandidatStats } from '@/utils/api/stats.api'
 import AppAreaChart  from '@/components/charts/AppAreaChart.vue'
@@ -276,6 +279,7 @@ import {
 const loading   = ref(true)
 const stats     = ref<CandidatStats | null>(null)
 const activeTab = ref('overview')
+const { t, locale } = useLocale()
 
 async function loadStats() {
   const { data } = await getCandidatStatsApi()
@@ -287,37 +291,37 @@ onMounted(loadStats)
 useRealtimeRefresh(loadStats, { areas: ['campaign', 'attempt', 'stats'], intervalMs: 30000 })
 
 // ── Tabs ──────────────────────────────────────────────────────────────────────
-const tabs = [
-  { id: 'overview',  label: 'Overview',  icon: LayoutDashboard },
-  { id: 'results',   label: 'Results',   icon: ClipboardCheck },
-  { id: 'progress',  label: 'Progress',  icon: Award },
-]
+const tabs = computed(() => [
+  { id: 'overview',  label: t('analytics.tabs.overview'),  icon: LayoutDashboard },
+  { id: 'results',   label: t('dashboardCharts.allResults'),   icon: ClipboardCheck },
+  { id: 'progress',  label: t('dashboardCharts.myPerformance'),  icon: Award },
+])
 
 // ── KPIs ──────────────────────────────────────────────────────────────────────
 const kpis = computed(() => [
   {
-    label:   'Campaigns',
+    label:   t('charts.campaigns'),
     value:   stats.value?.totalCampaigns?.toLocaleString() ?? '—',
     trend:   'Invited to',
     trendUp: true,
     icon:    ClipboardList,
   },
   {
-    label:   'Completed',
+    label:   t('dashboardCharts.completed'),
     value:   stats.value?.completedAttempts?.toLocaleString() ?? '—',
     trend:   'Tests submitted',
     trendUp: true,
     icon:    ClipboardCheck,
   },
   {
-    label:   'Pass Rate',
+    label:   t('dashboardCharts.passRate'),
     value:   stats.value?.passRate != null ? stats.value.passRate + '%' : '—',
     trend:   'Overall success',
     trendUp: (stats.value?.passRate ?? 0) >= 60,
     icon:    Target,
   },
   {
-    label:   'Avg Score',
+    label:   t('analytics.kpis.avgScore'),
     value:   stats.value?.avgScore != null ? stats.value.avgScore + '%' : '—',
     trend:   'Across all tests',
     trendUp: (stats.value?.avgScore ?? 0) >= 60,
@@ -329,8 +333,8 @@ const kpis = computed(() => [
 const passFailPieData = computed(() => {
   const pf = stats.value?.passFailRatio ?? { passed: 0, failed: 0 }
   return [
-    { label: 'Passed', value: pf.passed, color: '#10b981' },
-    { label: 'Failed', value: pf.failed, color: '#f43f5e' },
+    { label: t('testResult.passedBadge'), value: pf.passed, color: '#10b981' },
+    { label: t('testResult.failedBadge'), value: pf.failed, color: '#f43f5e' },
   ]
 })
 
@@ -351,46 +355,39 @@ const scoreBarData = computed(() =>
 )
 
 // ── Radar data ────────────────────────────────────────────────────────────────
-const radarData = computed(() => ({
-  labels: ['Campaigns', 'Completed', 'Passed', 'Certificates', 'Avg Score'],
-  datasets: [{
-    label: 'My Stats',
-    data: [
-      stats.value?.totalCampaigns      ?? 0,
-      stats.value?.completedAttempts   ?? 0,
-      stats.value?.passFailRatio?.passed ?? 0,
-      stats.value?.certificatesEarned  ?? 0,
-      stats.value?.avgScore            ?? 0,
-    ],
-    color: '#6366f1',
-  }],
-}))
+const radarData = computed(() => [
+  { axis: t('charts.campaigns'), value: stats.value?.totalCampaigns ?? 0 },
+  { axis: t('dashboardCharts.completed'), value: stats.value?.completedAttempts ?? 0 },
+  { axis: t('testResult.passedBadge'), value: stats.value?.passFailRatio?.passed ?? 0 },
+  { axis: t('dashboardCharts.certificates'), value: stats.value?.certificatesEarned ?? 0 },
+  { axis: t('analytics.kpis.avgScore'), value: stats.value?.avgScore ?? 0 },
+])
 
 // ── Achievement cards ─────────────────────────────────────────────────────────
 const achievements = computed(() => [
   {
-    label:     'Tests Taken',
+    label:     t('dashboardCharts.testsTaken'),
     value:     stats.value?.completedAttempts ?? '—',
     icon:      ClipboardList,
     iconBg:    'bg-indigo-100 dark:bg-indigo-900/30',
     iconColor: 'text-indigo-600 dark:text-indigo-400',
   },
   {
-    label:     'Tests Passed',
+    label:     t('dashboardCharts.testsPassed'),
     value:     stats.value?.passFailRatio?.passed ?? '—',
     icon:      CheckCircle2,
     iconBg:    'bg-emerald-100 dark:bg-emerald-900/30',
     iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   {
-    label:     'Certificates',
+    label:     t('dashboardCharts.certificates'),
     value:     stats.value?.certificatesEarned ?? '—',
     icon:      Award,
     iconBg:    'bg-amber-100 dark:bg-amber-900/30',
     iconColor: 'text-amber-600 dark:text-amber-400',
   },
   {
-    label:     'Avg Score',
+    label:     t('analytics.kpis.avgScore'),
     value:     stats.value?.avgScore != null ? stats.value.avgScore + '%' : '—',
     icon:      BarChart3,
     iconBg:    'bg-sky-100 dark:bg-sky-900/30',
@@ -400,6 +397,6 @@ const achievements = computed(() => [
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(dateStr).toLocaleDateString(locale.value, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 </script>

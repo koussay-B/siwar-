@@ -3,6 +3,8 @@ import type { ThemeItem } from '@utils/models'
 
 // ─── Payloads ─────────────────────────────────────────────────────────────────
 
+// Donnees necessaires pour creer un theme.
+// parentId permet de creer un sous-theme; null/undefined signifie theme racine.
 export interface CreateThemePayload {
   name: string
   description?: string | null
@@ -11,6 +13,7 @@ export interface CreateThemePayload {
   parentId?: number | null
 }
 
+// Donnees modifiables sur un theme existant.
 export interface UpdateThemePayload {
   name: string
   description?: string | null
@@ -21,6 +24,7 @@ export interface UpdateThemePayload {
 
 // ─── Error helper ─────────────────────────────────────────────────────────────
 
+// Helper pour sortir un message d'erreur lisible de la reponse backend.
 function extractError(err: unknown, fallback: string): string {
   const e = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -31,7 +35,7 @@ function extractError(err: unknown, fallback: string): string {
 
 // ─── API functions ────────────────────────────────────────────────────────────
 
-/** GET /api/theme/roots — root themes with their children for the current user's company */
+/** Charge les themes racines avec leurs enfants pour l'entreprise courante. */
 export async function getRootThemesApi() {
   try {
     const res = await http.get<ThemeItem[]>('/theme/roots')
@@ -41,7 +45,7 @@ export async function getRootThemesApi() {
   }
 }
 
-/** GET /api/theme/:id — single theme */
+/** Charge un theme par son id. */
 export async function getThemeByIdApi(id: number) {
   try {
     const res = await http.get<ThemeItem>(`/theme/${id}`)
@@ -51,7 +55,7 @@ export async function getThemeByIdApi(id: number) {
   }
 }
 
-/** GET /api/theme/:id/children — direct children of a theme */
+/** Charge uniquement les enfants directs d'un theme. */
 export async function getThemeChildrenApi(id: number) {
   try {
     const res = await http.get<ThemeItem[]>(`/theme/${id}/children`)
@@ -61,7 +65,7 @@ export async function getThemeChildrenApi(id: number) {
   }
 }
 
-/** POST /api/theme — create a new theme or subtheme */
+/** Cree un theme ou un sous-theme selon la presence de parentId. */
 export async function createThemeApi(payload: CreateThemePayload) {
   try {
     const res = await http.post<ThemeItem>('/theme', payload)
@@ -71,7 +75,7 @@ export async function createThemeApi(payload: CreateThemePayload) {
   }
 }
 
-/** PUT /api/theme/:id — update an existing theme */
+/** Met a jour un theme existant. */
 export async function updateThemeApi(id: number, payload: UpdateThemePayload) {
   try {
     const res = await http.put<ThemeItem>(`/theme/${id}`, payload)
@@ -81,7 +85,7 @@ export async function updateThemeApi(id: number, payload: UpdateThemePayload) {
   }
 }
 
-/** DELETE /api/theme/:id — soft-delete a theme (CompanyAdmin only) */
+/** Supprime/desactive un theme cote entreprise. */
 export async function deleteThemeApi(id: number) {
   try {
     await http.delete(`/theme/${id}`)
@@ -93,6 +97,8 @@ export async function deleteThemeApi(id: number) {
 
 // ─── Admin-only API (cross-company, Admin role) ───────────────────────────────
 
+// Payload admin: contrairement au payload entreprise, companyId est obligatoire
+// car l'admin peut creer un theme pour n'importe quelle entreprise.
 export interface AdminCreateThemePayload {
   name: string
   description?: string | null
@@ -102,9 +108,10 @@ export interface AdminCreateThemePayload {
   parentId?: number | null
 }
 
+// Pour l'update admin, on reprend les champs de creation sauf companyId.
 export type AdminUpdateThemePayload = Omit<AdminCreateThemePayload, 'companyId'>
 
-/** GET /api/theme/admin/all — all root themes across every company */
+/** Charge tous les themes racines de toutes les entreprises. */
 export async function getAdminThemesApi() {
   try {
     const res = await http.get<ThemeItem[]>('/theme/admin/all')
@@ -114,7 +121,7 @@ export async function getAdminThemesApi() {
   }
 }
 
-/** POST /api/theme/admin — admin creates a theme for any company */
+/** Permet a l'admin global de creer un theme pour une entreprise precise. */
 export async function adminCreateThemeApi(payload: AdminCreateThemePayload) {
   try {
     const res = await http.post<ThemeItem>('/theme/admin', payload)
@@ -124,7 +131,7 @@ export async function adminCreateThemeApi(payload: AdminCreateThemePayload) {
   }
 }
 
-/** PUT /api/theme/admin/:id — admin updates any theme */
+/** Permet a l'admin global de modifier n'importe quel theme. */
 export async function adminUpdateThemeApi(id: number, payload: AdminUpdateThemePayload) {
   try {
     const res = await http.put<ThemeItem>(`/theme/admin/${id}`, payload)
@@ -134,7 +141,7 @@ export async function adminUpdateThemeApi(id: number, payload: AdminUpdateThemeP
   }
 }
 
-/** DELETE /api/theme/admin/:id — admin soft-deletes any theme */
+/** Permet a l'admin global de supprimer/desactiver n'importe quel theme. */
 export async function adminDeleteThemeApi(id: number) {
   try {
     await http.delete(`/theme/admin/${id}`)

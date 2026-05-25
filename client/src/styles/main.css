@@ -1,8 +1,11 @@
+/* Imports Tailwind et animations globales. */
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Variante dark: Tailwind applique les styles sombres quand <html> a class="dark". */
 @custom-variant dark (&:is(.dark *));
 
+/* Mapping des tokens CSS vers le theme Tailwind. */
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

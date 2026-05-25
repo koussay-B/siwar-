@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin\Dashboard.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
@@ -47,7 +48,7 @@
       <div class="rounded-2xl border border-border bg-card p-5">
         <div class="flex items-center justify-between mb-5">
           <div>
-            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">Membres par entreprise</p>
+            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">{{ t('dashboardCharts.membersPerCompany') }}</p>
             <p v-if="memberRoleContext" class="text-[11px] font-medium text-muted-foreground mt-1.5">{{ memberRoleContext }}</p>
           </div>
           <div class="flex items-center gap-0.5 rounded-lg border border-border p-0.5 bg-background">
@@ -68,7 +69,7 @@
         <div :style="{ height: '240px' }">
           <Bar v-if="hasCompanyMembersData" :data="memberBarChartData" :options="memberBarChartOpts" />
           <div v-else class="h-full flex items-center justify-center text-xs text-muted-foreground italic">
-            No data available
+            {{ t('charts.noDataAvailable') }}
           </div>
         </div>
 
@@ -78,7 +79,7 @@
             <span>{{ memberRoleLegend }}</span>
           </div>
           <span class="text-xs text-muted-foreground tabular-nums">
-            Max: <strong class="text-foreground">{{ memberMaxValue.toLocaleString() }}</strong>
+            {{ t('charts.max') }}: <strong class="text-foreground">{{ memberMaxValue.toLocaleString() }}</strong>
           </span>
         </div>
       </div>
@@ -87,7 +88,7 @@
       <div class="rounded-2xl border border-border bg-card p-5">
         <div class="flex items-center justify-between mb-5">
           <div>
-            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">Evolution des membres</p>
+            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">{{ t('dashboardCharts.memberEvolution') }}</p>
           </div>
           <div class="flex items-center gap-0.5 rounded-lg border border-border p-0.5 bg-background">
             <button
@@ -107,14 +108,14 @@
         <div :style="{ height: '240px' }">
           <Line v-if="memberTrendFiltered.length" :data="memberTrendChartData" :options="memberTrendChartOpts" />
           <div v-else class="h-full flex items-center justify-center text-xs text-muted-foreground italic">
-            No data available
+            {{ t('charts.noDataAvailable') }}
           </div>
         </div>
 
         <div v-if="memberTrendFiltered.length" class="flex items-center justify-between mt-4 pt-3 border-t border-border">
           <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
             <TrendingUp class="w-3.5 h-3.5 text-emerald-500" />
-            <span>Total: <strong class="text-foreground">{{ memberTrendCurrent.toLocaleString() }}</strong></span>
+            <span>{{ t('charts.total') }}: <strong class="text-foreground">{{ memberTrendCurrent.toLocaleString() }}</strong></span>
           </div>
           <span class="text-xs text-muted-foreground">Last {{ activeMemberTrendRange }}D</span>
         </div>
@@ -147,7 +148,7 @@
       <!-- Role distribution donut -->
       <AppPieChart
         :data="rolePieData"
-        title="Repartition des roles"
+          :title="t('dashboardCharts.roleDistribution')"
         :size="160"
         cutout="62%"
         :show-total="true"
@@ -156,7 +157,7 @@
       <!-- Pass rates bar chart -->
       <AppBarChart
         :data="passRateBarData"
-        title="Taux de reussite"
+        :title="t('dashboardCharts.passRate')"
         color="#f97316"
         :height="200"
         :horizontal="false"
@@ -164,7 +165,7 @@
     <!-- Campagnes par entreprise -->
     <AppBarChart
       :data="campaignsPerCompanyData"
-      title="Campagnes par entreprise"
+      :title="t('dashboardCharts.campaignsPerCompany')"
       color="#6366f1"
       :height="200"
       :horizontal="false"
@@ -177,6 +178,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -273,7 +275,7 @@ const kpiCards = computed(() => [
     trend: '+3', trendUp: true,
   },
   {
-    label:     'Online Users',
+    label:     t('dashboardCharts.onlineUsers'),
     value:     liveStats.value?.onlineUsersCount ?? 0,
     icon:      Zap,
     iconBg:    'bg-indigo-100 dark:bg-indigo-900/30',
@@ -285,21 +287,21 @@ const kpiCards = computed(() => [
 // ── Mini stats ────────────────────────────────────────────────────────────────
 const miniStats = computed(() => [
   {
-    label:     'Total Attempts',
+    label:     t('analytics.kpis.totalAttempts'),
     value:     liveStats.value?.totalAttempts?.toLocaleString() ?? '–',
     icon:      Target,
     iconBg:    'bg-primary/12',
     iconColor: 'text-primary',
   },
   {
-    label:     'Avg Pass Rate',
+    label:     t('analytics.kpis.avgPassRate'),
     value:     liveStats.value?.avgPassRate != null ? liveStats.value.avgPassRate + '%' : '–',
     icon:      BarChart3,
     iconBg:    'bg-emerald-100 dark:bg-emerald-900/30',
     iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   {
-    label:     'Avg Score',
+    label:     t('analytics.kpis.avgScore'),
     value:     liveStats.value?.avgScore != null ? liveStats.value.avgScore + '%' : '–',
     icon:      Award,
     iconBg:    'bg-amber-100 dark:bg-amber-900/30',
@@ -328,7 +330,7 @@ const memberTrendChartData = computed(() => ({
     new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   ),
   datasets: [{
-    label:           'Members',
+    label:           t('charts.members'),
     fill:            true,
     tension:         0.4,
     data:            memberTrendFiltered.value.map(d => d.count),
@@ -363,7 +365,7 @@ const memberTrendChartOpts = computed(() => ({
       padding:         10,
       displayColors:   false,
       callbacks: {
-        label: (ctx: any) => ` ${ctx.raw.toLocaleString()} members`,
+        label: (ctx: any) => ` ${ctx.raw.toLocaleString()} ${t('charts.members')}`,
       },
     },
   },
@@ -402,7 +404,7 @@ const memberRoleContext = computed(() =>
   activeMemberRole.value === 'all' ? undefined : memberRoleSubtitle.value
 )
 
-const memberRoleLegend = computed(() => memberRoleSubtitle.value || 'Total')
+const memberRoleLegend = computed(() => memberRoleSubtitle.value || t('charts.total'))
 
 const companyMembersBarData = computed(() => {
   const rows = (liveStats.value?.companyMembers ?? []).map(c => {

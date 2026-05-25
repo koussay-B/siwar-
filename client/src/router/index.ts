@@ -1,17 +1,25 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { authGuard } from './guards';
 
+// Router principal de l'application.
+// Il associe chaque URL a un layout et a une vue Vue.
 const router = createRouter({
+    // createWebHistory utilise des URLs propres sans hash (#).
     history: createWebHistory(import.meta.env.BASE_URL),
+
+    // Quand on navigue, on restaure l'ancienne position si elle existe,
+    // sinon on remonte en haut de page.
     scrollBehavior(_to, _from, savedPosition) {
         return savedPosition || { top: 0 };
     },
     routes: [
-        // ── Public (marketing) ────────────────────────────────────────────
+        // Routes publiques marketing, sans authentification.
         {
             path: '/',
             component: () => import('@/layouts/PublicLayout.vue'),
             children: [
+                // Les imports dynamiques divisent le bundle: la vue est chargee
+                // seulement quand l'utilisateur visite la route.
                 { path: '', name: 'Home', component: () => import('@/views/public/Home.vue') },
                 { path: 'features', name: 'Features', component: () => import('@/views/public/Features.vue') },
                 { path: 'pricing', name: 'Pricing', component: () => import('@/views/public/Pricing.vue') },
@@ -20,17 +28,18 @@ const router = createRouter({
             ],
         },
 
-        // ── Auth ──────────────────────────────────────────────────────────
+        // Authentification.
         { path: '/login', name: 'Login', component: () => import('@/views/auth/Login.vue') },
         { path: '/register', redirect: '/company-request' },
 
-        // ── Public certificate (shareable, no auth required) ──────────────
+        // Certificat public partageable, sans authentification.
         { path: '/certificate/:code', name: 'PublicCertificate', component: () => import('@/views/candidat/CertificatePage.vue') },
 
-        // ── Candidat ────────────────────────────────────────────────────────
+        // Espace candidat.
         {
             path: '/candidat',
             component: () => import('@/layouts/CandidatLayout.vue'),
+            // meta.requiresAuth est lu par authGuard.
             meta: { requiresAuth: true },
             children: [
                 { path: '', name: 'CandidatSettings', component: () => import('@/views/user/Settings.vue') },
@@ -45,7 +54,7 @@ const router = createRouter({
             ],
         },
 
-        // ── Formateur ───────────────────────────────────────────────────────
+        // Espace formateur.
         {
             path: '/formateur',
             component: () => import('@/layouts/FormateurLayout.vue'),
@@ -64,10 +73,11 @@ const router = createRouter({
             ],
         },
 
-        // ── Admin ──────────────────────────────────────────────────────────
+        // Espace administrateur global.
         {
             path: '/admin',
             component: () => import('@/layouts/AdminLayout.vue'),
+            // requiresAdmin ajoute une verification de role.
             meta: { requiresAuth: true, requiresAdmin: true },
             children: [
                 { path: '', name: 'AdminDashboard', component: () => import('@/views/admin/Dashboard.vue') },
@@ -79,7 +89,7 @@ const router = createRouter({
             ],
         },
 
-        // ── AdminCompany ───────────────────────────────────────────────────
+        // Espace administrateur d'entreprise.
         {
             path: '/company',
             component: () => import('@/layouts/AdminCompanyLayout.vue'),
@@ -99,12 +109,15 @@ const router = createRouter({
             ],
         },
 
-        // ── Errors ─────────────────────────────────────────────────────────
+        // Pages d'erreur.
         { path: '/403', name: 'Forbidden', component: () => import('@/views/error/Forbidden.vue') },
+
+        // Catch-all: toute URL non reconnue tombe sur NotFound.
         { path: '/:pathMatch(.*)*', name: 'NotFound', component: () => import('@/views/error/NotFound.vue') },
     ],
 });
 
+// Guard global execute avant chaque navigation.
 router.beforeEach(authGuard);
 
 export default router;

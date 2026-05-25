@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\public\Pricing.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="overflow-x-hidden">
 
     <!-- ════════════════════════ HERO ═══════════════════════════════ -->
@@ -8,7 +9,7 @@
         <div class="absolute inset-0 [background-image:radial-gradient(circle,oklch(0.6_0.22_270/0.08)_1px,transparent_1px)] [background-size:28px_28px]" />
       </div>
       <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
-        <span class="text-xs font-bold uppercase tracking-[0.2em] brand-text-gradient">Transparent pricing</span>
+        <span class="text-xs font-bold uppercase tracking-[0.2em] brand-text-gradient">{{ t('public.pricing.badge') }}</span>
         <h1 class="mt-3 text-5xl md:text-6xl text-slate-800 tracking-tight leading-[1.05] animate-fade-in-up">
           {{ t('public.pricing.heroTitle') }}
           <span class="brand-text-gradient"> {{ t('public.pricing.heroTitleHighlight') }}</span>
@@ -255,6 +256,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, reactive } from 'vue'
 import { RouterLink } from 'vue-router'
 import {

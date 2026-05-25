@@ -1,3 +1,6 @@
+// Fichier backend: .\api\services\CloudinaryService\CloudinaryService.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

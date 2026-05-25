@@ -10,6 +10,8 @@ import type {
   ReorderCampaignQuestionnairesPayload,
 } from '@utils/models'
 
+// Centralise la lecture des erreurs backend pour eviter de repeter la meme
+// logique dans chaque catch.
 function extractError(err: unknown, fallback: string): string {
   const e   = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -18,7 +20,11 @@ function extractError(err: unknown, fallback: string): string {
     : (raw as { message?: string })?.message ?? fallback
 }
 
-/** GET /api/campaign — all campaigns for current user's company */
+/**
+ * Charge toutes les campagnes de l'entreprise courante.
+ *
+ * Le backend determine l'entreprise grace au token de l'utilisateur connecte.
+ */
 export async function getCampaignsApi() {
   try {
     const res = await http.get<CampaignItem[]>('/campaign')
@@ -28,7 +34,7 @@ export async function getCampaignsApi() {
   }
 }
 
-/** GET /api/campaign/:id — single campaign with candidates */
+/** Charge une campagne precise avec ses informations detaillees. */
 export async function getCampaignByIdApi(id: number) {
   try {
     const res = await http.get<CampaignItem>(`/campaign/${id}`)
@@ -38,7 +44,7 @@ export async function getCampaignByIdApi(id: number) {
   }
 }
 
-/** POST /api/campaign — create a new campaign */
+/** Cree une nouvelle campagne. */
 export async function createCampaignApi(payload: CreateCampaignPayload) {
   try {
     const res = await http.post<CampaignItem>('/campaign', payload)
@@ -48,7 +54,7 @@ export async function createCampaignApi(payload: CreateCampaignPayload) {
   }
 }
 
-/** PUT /api/campaign/:id — update a campaign */
+/** Met a jour les informations d'une campagne existante. */
 export async function updateCampaignApi(id: number, payload: UpdateCampaignPayload) {
   try {
     const res = await http.put<CampaignItem>(`/campaign/${id}`, payload)
@@ -58,7 +64,12 @@ export async function updateCampaignApi(id: number, payload: UpdateCampaignPaylo
   }
 }
 
-/** DELETE /api/campaign/:id — delete a draft campaign */
+/**
+ * Supprime une campagne.
+ *
+ * Le commentaire "draft" indique que le backend peut limiter la suppression
+ * aux campagnes brouillon, selon ses regles metier.
+ */
 export async function deleteCampaignApi(id: number) {
   try {
     await http.delete(`/campaign/${id}`)
@@ -68,7 +79,7 @@ export async function deleteCampaignApi(id: number) {
   }
 }
 
-/** GET /api/campaign/:id/candidates — list all invited candidates */
+/** Liste les candidats invites a une campagne. */
 export async function getCampaignCandidatesApi(campaignId: number) {
   try {
     const res = await http.get<CampaignCandidateItem[]>(`/campaign/${campaignId}/candidates`)
@@ -78,7 +89,11 @@ export async function getCampaignCandidatesApi(campaignId: number) {
   }
 }
 
-/** POST /api/campaign/:id/invite — invite candidates by user IDs */
+/**
+ * Invite des candidats a une campagne.
+ *
+ * userIds contient les ids des utilisateurs a ajouter.
+ */
 export async function inviteCandidatesApi(campaignId: number, userIds: number[]) {
   try {
     await http.post(`/campaign/${campaignId}/invite`, { userIds })
@@ -88,7 +103,7 @@ export async function inviteCandidatesApi(campaignId: number, userIds: number[])
   }
 }
 
-/** DELETE /api/campaign/:id/candidates/:candidateId — remove a candidate */
+/** Retire un candidat d'une campagne. */
 export async function removeCampaignCandidateApi(campaignId: number, candidateId: number) {
   try {
     await http.delete(`/campaign/${campaignId}/candidates/${candidateId}`)
@@ -98,7 +113,7 @@ export async function removeCampaignCandidateApi(campaignId: number, candidateId
   }
 }
 
-/** GET /api/campaign/:id/questionnaires — ordered questionnaire list for a campaign */
+/** Charge la liste ordonnee des questionnaires lies a une campagne. */
 export async function getCampaignQuestionnairesApi(campaignId: number) {
   try {
     const res = await http.get<CampaignQuestionnaireItem[]>(`/campaign/${campaignId}/questionnaires`)
@@ -108,7 +123,7 @@ export async function getCampaignQuestionnairesApi(campaignId: number) {
   }
 }
 
-/** POST /api/campaign/:id/questionnaires — attach a questionnaire to a campaign */
+/** Attache un questionnaire existant a une campagne. */
 export async function addCampaignQuestionnaireApi(campaignId: number, payload: AddCampaignQuestionnairePayload) {
   try {
     const res = await http.post<CampaignQuestionnaireItem>(`/campaign/${campaignId}/questionnaires`, payload)
@@ -118,7 +133,7 @@ export async function addCampaignQuestionnaireApi(campaignId: number, payload: A
   }
 }
 
-/** DELETE /api/campaign/:id/questionnaires/:questionnaireId — remove a questionnaire from a campaign */
+/** Retire un questionnaire d'une campagne. */
 export async function removeCampaignQuestionnaireApi(campaignId: number, questionnaireId: number) {
   try {
     await http.delete(`/campaign/${campaignId}/questionnaires/${questionnaireId}`)
@@ -128,7 +143,11 @@ export async function removeCampaignQuestionnaireApi(campaignId: number, questio
   }
 }
 
-/** PUT /api/campaign/:id/questionnaires/reorder — reorder questionnaires in a campaign */
+/**
+ * Reordonne les questionnaires d'une campagne.
+ *
+ * Le payload contient normalement les ids et leur nouvel ordre.
+ */
 export async function reorderCampaignQuestionnairesApi(campaignId: number, payload: ReorderCampaignQuestionnairesPayload) {
   try {
     await http.put(`/campaign/${campaignId}/questionnaires/reorder`, payload)
@@ -138,7 +157,7 @@ export async function reorderCampaignQuestionnairesApi(campaignId: number, paylo
   }
 }
 
-/** GET /api/campaign/candidates/available — same-company candidates only */
+/** Charge les candidats disponibles dans la meme entreprise. */
 export async function getAvailableCandidatesApi() {
   try {
     const res = await http.get<AvailableCandidateItem[]>('/campaign/candidates/available')

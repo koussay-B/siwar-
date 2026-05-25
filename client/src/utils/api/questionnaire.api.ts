@@ -6,6 +6,7 @@ import type {
   AddQuestionToQuestionnairePayload,
 } from '@utils/models'
 
+// Normalise les erreurs backend pour les composants.
 function extractError(err: unknown, fallback: string): string {
   const e   = err as { response?: { data?: unknown } }
   const raw = e.response?.data
@@ -14,7 +15,7 @@ function extractError(err: unknown, fallback: string): string {
     : (raw as { message?: string })?.message ?? fallback
 }
 
-/** GET /api/questionnaire — all questionnaires for company */
+/** Charge tous les questionnaires de l'entreprise courante. */
 export async function getQuestionnairesApi() {
   try {
     const res = await http.get<QuestionnaireItem[]>('/questionnaire')
@@ -24,7 +25,7 @@ export async function getQuestionnairesApi() {
   }
 }
 
-/** GET /api/questionnaire/:id — single questionnaire with full question hierarchy */
+/** Charge un questionnaire avec toute sa hierarchie de questions. */
 export async function getQuestionnaireByIdApi(id: number) {
   try {
     const res = await http.get<QuestionnaireItem>(`/questionnaire/${id}`)
@@ -34,7 +35,7 @@ export async function getQuestionnaireByIdApi(id: number) {
   }
 }
 
-/** POST /api/questionnaire — create a new questionnaire */
+/** Cree un nouveau questionnaire. */
 export async function createQuestionnaireApi(payload: CreateQuestionnairePayload) {
   try {
     const res = await http.post<QuestionnaireItem>('/questionnaire', payload)
@@ -44,7 +45,7 @@ export async function createQuestionnaireApi(payload: CreateQuestionnairePayload
   }
 }
 
-/** PUT /api/questionnaire/:id — update questionnaire settings */
+/** Met a jour les parametres principaux d'un questionnaire. */
 export async function updateQuestionnaireApi(id: number, payload: UpdateQuestionnairePayload) {
   try {
     const res = await http.put<QuestionnaireItem>(`/questionnaire/${id}`, payload)
@@ -54,7 +55,7 @@ export async function updateQuestionnaireApi(id: number, payload: UpdateQuestion
   }
 }
 
-/** PUT /api/questionnaire/:id/publish — publish the questionnaire */
+/** Publie un questionnaire pour le rendre utilisable dans les campagnes. */
 export async function publishQuestionnaireApi(id: number) {
   try {
     const res = await http.put<QuestionnaireItem>(`/questionnaire/${id}/publish`, {})
@@ -64,7 +65,13 @@ export async function publishQuestionnaireApi(id: number) {
   }
 }
 
-/** POST /api/questionnaire/:id/questions — add an existing question to a questionnaire */
+/**
+ * Ajoute une ou plusieurs questions existantes a un questionnaire.
+ *
+ * Technique:
+ * le parametre accepte soit un objet, soit un tableau.
+ * Array.isArray normalise toujours en tableau avant l'envoi au backend.
+ */
 export async function addQuestionToQuestionnaireApi(
   questionnaireId: number,
   payload: AddQuestionToQuestionnairePayload | AddQuestionToQuestionnairePayload[],
@@ -81,7 +88,7 @@ export async function addQuestionToQuestionnaireApi(
   }
 }
 
-/** DELETE /api/questionnaire/:id/questions/:questionId — remove a question from a questionnaire */
+/** Retire une question d'un questionnaire. */
 export async function removeQuestionFromQuestionnaireApi(questionnaireId: number, questionId: number) {
   try {
     const res = await http.delete<QuestionnaireItem>(`/questionnaire/${questionnaireId}/questions/${questionId}`)
@@ -91,7 +98,11 @@ export async function removeQuestionFromQuestionnaireApi(questionnaireId: number
   }
 }
 
-/** DELETE /api/questionnaire/:id — delete questionnaire (only if no active campaigns) */
+/**
+ * Supprime un questionnaire.
+ *
+ * Le backend peut refuser si le questionnaire est utilise par une campagne active.
+ */
 export async function deleteQuestionnaireApi(id: number) {
   try {
     await http.delete(`/questionnaire/${id}`)

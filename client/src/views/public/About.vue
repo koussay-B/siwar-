@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\public\About.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="overflow-x-hidden">
 
     <!-- ═══════════════════════════ HERO ════════════════════════════ -->
@@ -169,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { ArrowRight, Target, BarChart3, Heart, Sparkles, Building2, UserCheck, Layers, BookOpen } from 'lucide-vue-next'
@@ -195,6 +197,6 @@ const team = [
   { name: 'Koussay B.', initials: 'KB', role: 'Founder & Full-Stack' },
   { name: 'Siwar B.', initials: 'SB', role: 'Product & UX Design' },
   { name: 'Souad M.', initials: 'SM', role: 'Backend Lead' },
-  { name: 'Afifa A.', initials: 'AA', role: 'People & Talent' },
+  { name: 'Afifa A.', initials: 'AA', role: 'Assessment Ops' },
 ]
 </script>

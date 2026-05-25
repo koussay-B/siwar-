@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Repositories\NotificationRepo\INotificationRepository.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data.Entities;
 
 namespace api.data.Repositories.NotificationRepo

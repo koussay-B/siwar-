@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\ApplicationContext.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,11 +9,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace api.data
 {
+    // DbContext principal de l'application.
+    // Il represente la connexion entre les classes C# et les tables SQL.
+    // IdentityDbContext ajoute aussi les tables d'authentification ASP.NET Identity.
     public class ApplicationContext(DbContextOptions<ApplicationContext> options)
         : IdentityDbContext<AppUser, AppRole, int>(options)
     {
 
-
+        // Chaque DbSet represente une table interrogeable par Entity Framework.
         public DbSet<Notification> Notifications { get; set; } = null!;
         public DbSet<Company> Companies { get; set; } = null!;
 
@@ -32,45 +38,49 @@ namespace api.data
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            // Appelle la configuration de base d'Identity avant d'ajouter nos regles.
             base.OnModelCreating(builder);
 
-            // Enforce "one role per user" at the database level
+            // Force un seul role par utilisateur au niveau base de donnees.
             builder.Entity<IdentityUserRole<int>>(entity =>
             {
                 entity.HasKey(ur => new { ur.UserId, ur.RoleId });
                 entity.HasIndex(ur => ur.UserId).IsUnique();
             });
 
+            // Relation: une notification appartient a un utilisateur.
             builder.Entity<Notification>()
                .HasOne(n => n.User)
                .WithMany(e => e.Notifications)
                .HasForeignKey(n => n.UserId);
 
+            // Relation: un utilisateur peut appartenir a une entreprise.
+            // Si l'entreprise est supprimee, CompanyId devient null.
             builder.Entity<AppUser>()
                 .HasOne(u => u.Company)
                 .WithMany(c => c.Users)
                 .HasForeignKey(u => u.CompanyId)
                 .OnDelete(DeleteBehavior.SetNull);
 
-            // Theme self-referencing
+            // Theme parent/enfants: un theme peut contenir des sous-themes.
             builder.Entity<Theme>()
               .HasOne(t => t.Parent)
               .WithMany(t => t.Children)
               .HasForeignKey(t => t.ParentId)
               .OnDelete(DeleteBehavior.Restrict);
 
-            // AttemptReport 1-to-1
+            // Une tentative possede au maximum un rapport.
             builder.Entity<AttemptReport>()
               .HasOne(r => r.Attempt)
               .WithOne(a => a.Report)
               .HasForeignKey<AttemptReport>(r => r.AttemptId);
 
-            // QuestionnaireQuestion composite key
+            // Evite d'ajouter deux fois la meme question au meme questionnaire.
             builder.Entity<QuestionnaireQuestion>()
               .HasIndex(q => new { q.QuestionnaireId, q.QuestionId })
               .IsUnique();
 
-            // CampaignQuestionnaire join table
+            // Evite d'ajouter deux fois le meme questionnaire a la meme campagne.
             builder.Entity<CampaignQuestionnaire>()
               .HasIndex(cq => new { cq.CampaignId, cq.QuestionnaireId })
               .IsUnique();
@@ -87,7 +97,7 @@ namespace api.data
               .HasForeignKey(cq => cq.QuestionnaireId)
               .OnDelete(DeleteBehavior.Restrict);
 
-            // Certificate: unique per attempt
+            // Un certificat est unique pour une tentative.
             builder.Entity<Certificate>()
               .HasIndex(c => c.AttemptId)
               .IsUnique();
@@ -114,9 +124,11 @@ namespace api.data
               .HasForeignKey(c => c.AttemptId)
               .OnDelete(DeleteBehavior.Restrict);
 
+            // Normalise toutes les dates en UTC.
             ConfigureUtcDateTimes(builder);
         }
 
+        // Ajoute des convertisseurs DateTime pour toutes les entites du modele.
         private static void ConfigureUtcDateTimes(ModelBuilder builder)
         {
             var dateTimeConverter = new ValueConverter<DateTime, DateTime>(
@@ -129,6 +141,7 @@ namespace api.data
 
             foreach (var entityType in builder.Model.GetEntityTypes())
             {
+                // On parcourt toutes les proprietes de toutes les entites.
                 foreach (var property in entityType.GetProperties())
                 {
                     if (property.ClrType == typeof(DateTime))
@@ -139,6 +152,7 @@ namespace api.data
             }
         }
 
+        // Convertit une date locale/non specifiee en UTC.
         private static DateTime NormalizeToUtc(DateTime value)
         {
             return value.Kind switch

@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\shared\Reports.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-6">
     <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
       <div>
@@ -226,13 +227,14 @@
                     </div>
 
                     <div v-if="activeCampaignReport?.attempts.length" class="overflow-x-auto">
-                      <table class="w-full min-w-[960px] text-left text-sm">
+                      <table class="w-full min-w-[1040px] text-left text-sm">
                         <thead class="bg-muted/40 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                           <tr>
                             <th class="px-5 py-4">{{ t('reports.attemptCandidate') }}</th>
                             <th class="px-5 py-4">{{ t('reports.attemptQuestionnaire') }}</th>
                             <th class="px-5 py-4">{{ t('reports.attemptScore') }}</th>
                             <th class="px-5 py-4">{{ t('reports.attemptResult') }}</th>
+                            <th class="px-5 py-4">{{ t('reports.antiCheat') }}</th>
                             <th class="px-5 py-4">{{ t('reports.attemptSubmitted') }}</th>
                             <th class="px-5 py-4">{{ t('reports.aiAnalysis') }}</th>
                           </tr>
@@ -244,7 +246,7 @@
                               <div class="mt-1 text-xs text-muted-foreground">{{ attempt.candidateEmail || t('common.noData') }}</div>
                             </td>
                             <td class="px-5 py-4 text-muted-foreground">
-                              {{ attempt.hasSubmission ? (attempt.questionnaireTitle || t('reports.allQuestionnaires')) : '—' }}
+                              {{ attempt.hasAttempt ? (attempt.questionnaireTitle || t('reports.allQuestionnaires')) : '—' }}
                             </td>
                             <td class="px-5 py-4">
                               <span v-if="attempt.hasSubmission" class="inline-flex rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
@@ -261,7 +263,15 @@
                                 {{ attempt.passed ? t('reports.resultPassed') : t('reports.resultFailed') }}
                               </span>
                               <span v-else class="inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-500">
-                                {{ attempt.status }}
+                                {{ attempt.blockedByTabSwitch ? t('reports.blockedByTabSwitch') : attempt.status }}
+                              </span>
+                            </td>
+                            <td class="px-5 py-4">
+                              <span
+                                :class="attempt.blockedByTabSwitch ? 'bg-amber-500/10 text-amber-700' : 'bg-slate-100 text-slate-600'"
+                                class="inline-flex rounded-full px-3 py-1 text-xs font-bold"
+                              >
+                                {{ antiCheatLabel(attempt) }}
                               </span>
                             </td>
                             <td class="px-5 py-4 text-muted-foreground">
@@ -335,6 +345,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { computed, onMounted, ref } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -506,9 +517,8 @@ async function refreshDynamicData(event: DataChangedEvent | null) {
       // Événement générique → vider tout sauf la campagne actuellement ouverte
       const activeId = activeCampaign.value?.id
       if (activeId && isCampaignDialogOpen.value) {
-        campaignReports.value = activeId in campaignReports.value
-          ? { [activeId]: campaignReports.value[activeId] }
-          : {}
+        const activeReport = campaignReports.value[activeId]
+        campaignReports.value = activeReport ? { [activeId]: activeReport } : {}
       } else {
         campaignReports.value = {}
       }
@@ -565,6 +575,13 @@ function formatDateTime(value: string) {
 
 function formatPercent(value: number) {
   return `${Number(value ?? 0).toFixed(1)}%`
+}
+
+function antiCheatLabel(attempt: CampaignReportAttempt) {
+  if (!attempt.hasAttempt) return '—'
+  const count = attempt.tabSwitchCount ?? 0
+  if (attempt.blockedByTabSwitch) return t('reports.blockedByTabSwitchWithCount', { count })
+  return t('reports.tabSwitchCount', { count })
 }
 
 function attemptsCountLabel(count: number) {
@@ -770,7 +787,7 @@ function buildCampaignSectionHtml(campaign: CampaignItem, report: CampaignReport
 
   const attemptsMarkup = report.attempts.length
     ? report.attempts.map(attempt => buildAttemptRowHtml(attempt)).join('')
-    : `<tr><td colspan="5" class="empty-cell">${escapeHtml(t('reports.noAttempts'))}</td></tr>`
+    : `<tr><td colspan="6" class="empty-cell">${escapeHtml(t('reports.noAttempts'))}</td></tr>`
 
   return `
     <section class="report-section page-break">
@@ -823,6 +840,7 @@ function buildCampaignSectionHtml(campaign: CampaignItem, report: CampaignReport
             <th>${escapeHtml(t('reports.attemptQuestionnaire'))}</th>
             <th>${escapeHtml(t('reports.attemptScore'))}</th>
             <th>${escapeHtml(t('reports.attemptResult'))}</th>
+            <th>${escapeHtml(t('reports.antiCheat'))}</th>
             <th>${escapeHtml(t('reports.attemptSubmitted'))}</th>
           </tr>
         </thead>
@@ -843,15 +861,17 @@ function buildInfoGridHtml(items: { label: string; value: string }[]) {
 
 function buildAttemptRowHtml(attempt: CampaignReportAttempt) {
   const submitted = attempt.hasSubmission
+  const hasAttempt = attempt.hasAttempt || submitted
   return `
     <tr>
       <td>
         <div class="candidate-name">${escapeHtml(attempt.candidateName)}</div>
         <div class="candidate-email">${escapeHtml(attempt.candidateEmail || t('common.noData'))}</div>
       </td>
-      <td>${submitted ? escapeHtml(attempt.questionnaireTitle || t('reports.allQuestionnaires')) : '—'}</td>
+      <td>${hasAttempt ? escapeHtml(attempt.questionnaireTitle || t('reports.allQuestionnaires')) : '—'}</td>
       <td>${submitted ? escapeHtml(formatPercent(attempt.percentage)) : '—'}</td>
-      <td>${submitted ? escapeHtml(attempt.passed ? t('reports.resultPassed') : t('reports.resultFailed')) : escapeHtml(attempt.status)}</td>
+      <td>${submitted ? escapeHtml(attempt.passed ? t('reports.resultPassed') : t('reports.resultFailed')) : escapeHtml(attempt.blockedByTabSwitch ? t('reports.blockedByTabSwitch') : attempt.status)}</td>
+      <td>${escapeHtml(antiCheatLabel(attempt))}</td>
       <td>${submitted ? escapeHtml(formatDateTime(attempt.submittedAt || attempt.startedAt)) : '—'}</td>
     </tr>
   `

@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\CampaignController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,6 +71,43 @@ namespace api.Controllers
             public bool    IsRequired      { get; set; } = true;
         }
 
+        public class CreateCampaignQuestionnaireRequest
+        {
+            public int     QuestionnaireId { get; set; }
+            public int     Order           { get; set; } = 1;
+            public string? Label           { get; set; }
+            public bool    IsRequired      { get; set; } = true;
+        }
+
+        public class CreateCampaignRequest
+        {
+            public string         Name             { get; set; } = string.Empty;
+            public string?        Description      { get; set; }
+            public DateTime       AvailableFrom    { get; set; }
+            public DateTime       AvailableUntil   { get; set; }
+            public string?        AllowedTimeSlots { get; set; }
+            public bool           SendInviteEmail  { get; set; } = true;
+            public int?           ReminderHoursBefore { get; set; }
+            public CampaignStatus Status           { get; set; } = CampaignStatus.Draft;
+            public decimal        PassingScorePercent { get; set; } = 60;
+            public ScoringMode    ScoringMode      { get; set; } = ScoringMode.SumWeighted;
+            public bool           AllowPartialScore { get; set; } = true;
+            public int?           GlobalDurationMinutes { get; set; }
+            public bool           ShowTimer        { get; set; } = true;
+            public bool           AllowNavigationBack { get; set; } = true;
+            public bool           RandomizeQuestions { get; set; }
+            public bool           RandomizeChoices { get; set; }
+            public bool           ShowQuestionScore { get; set; }
+            public bool           ShowCorrectAfterEach { get; set; }
+            public bool           ShowResultsImmediately { get; set; } = true;
+            public bool           AllowTabSwitch   { get; set; }
+            public int?           TabSwitchMaxCount { get; set; }
+            public int            MaxAttempts      { get; set; } = 1;
+            public int?           CooldownBetweenAttemptsMinutes { get; set; }
+            public int?           ThemeId          { get; set; }
+            public List<CreateCampaignQuestionnaireRequest> CampaignQuestionnaires { get; set; } = new();
+        }
+
         public class ReorderQuestionnairesRequest
         {
             public List<ReorderItem> Items { get; set; } = new();
@@ -116,10 +156,31 @@ namespace api.Controllers
 
         [HttpPost]
         [Authorize(Roles = "CompanyAdmin,Formateur")]
-        public async Task<IActionResult> CreateCampaign([FromBody] Campaign campaignIn)
+        public async Task<IActionResult> CreateCampaign([FromBody] CreateCampaignRequest campaignIn)
         {
             var user = await _repo.UserManager.GetUserAsync(User);
             if (user == null || user.CompanyId == null) return Unauthorized();
+
+            var requestedQuestionnaires = campaignIn.CampaignQuestionnaires
+                .Where(cq => cq.QuestionnaireId > 0)
+                .GroupBy(cq => cq.QuestionnaireId)
+                .Select(g => g.First())
+                .ToList();
+
+            if (requestedQuestionnaires.Count == 0)
+                return BadRequest("Campaign must contain at least one questionnaire.");
+
+            var requestedQuestionnaireIds = requestedQuestionnaires
+                .Select(cq => cq.QuestionnaireId)
+                .ToList();
+
+            var validQuestionnaireCount = await _db.Questionnaires
+                .CountAsync(q => requestedQuestionnaireIds.Contains(q.Id)
+                                 && q.CompanyId == user.CompanyId
+                                 && q.Enable);
+
+            if (validQuestionnaireCount != requestedQuestionnaireIds.Count)
+                return BadRequest("One or more questionnaires were not found or do not belong to your company.");
 
             if (campaignIn.AvailableFrom >= campaignIn.AvailableUntil)
                 return BadRequest("AvailableFrom must be before AvailableUntil.");
@@ -129,16 +190,54 @@ namespace api.Controllers
                 .Select(c => c.InviteEmails)
                 .FirstOrDefaultAsync();
 
-            campaignIn.CompanyId   = (int)user.CompanyId;
-            campaignIn.CreatedById = user.Id;
-            campaignIn.SendInviteEmail = inviteEmailsAllowed && campaignIn.SendInviteEmail;
-            campaignIn.Status = ResolveDateDrivenStatus(
+            var campaign = new Campaign
+            {
+                Name                           = campaignIn.Name,
+                Description                    = campaignIn.Description,
+                AvailableFrom                  = campaignIn.AvailableFrom,
+                AvailableUntil                 = campaignIn.AvailableUntil,
+                AllowedTimeSlots               = campaignIn.AllowedTimeSlots,
+                SendInviteEmail                = inviteEmailsAllowed && campaignIn.SendInviteEmail,
+                ReminderHoursBefore            = campaignIn.ReminderHoursBefore,
+                Status                         = ResolveDateDrivenStatus(
                 campaignIn.Status,
                 campaignIn.AvailableFrom,
                 campaignIn.AvailableUntil,
-                DateTime.UtcNow);
+                DateTime.UtcNow),
+                PassingScorePercent            = campaignIn.PassingScorePercent,
+                ScoringMode                    = campaignIn.ScoringMode,
+                AllowPartialScore              = campaignIn.AllowPartialScore,
+                GlobalDurationMinutes          = campaignIn.GlobalDurationMinutes,
+                ShowTimer                      = campaignIn.ShowTimer,
+                AllowNavigationBack            = campaignIn.AllowNavigationBack,
+                RandomizeQuestions             = campaignIn.RandomizeQuestions,
+                RandomizeChoices               = campaignIn.RandomizeChoices,
+                ShowQuestionScore              = campaignIn.ShowQuestionScore,
+                ShowCorrectAfterEach           = campaignIn.ShowCorrectAfterEach,
+                ShowResultsImmediately         = campaignIn.ShowResultsImmediately,
+                AllowTabSwitch                 = campaignIn.AllowTabSwitch,
+                TabSwitchMaxCount              = campaignIn.TabSwitchMaxCount,
+                MaxAttempts                    = campaignIn.MaxAttempts,
+                CooldownBetweenAttemptsMinutes = campaignIn.CooldownBetweenAttemptsMinutes,
+                ThemeId                        = campaignIn.ThemeId,
+                CompanyId                      = (int)user.CompanyId,
+                CreatedById                    = user.Id,
+            };
 
-            var created = await _repo.Campaign.Create(campaignIn);
+            campaign.CampaignQuestionnaires = requestedQuestionnaires
+                .Select((cq, index) => new CampaignQuestionnaire
+                {
+                    QuestionnaireId = cq.QuestionnaireId,
+                    Order           = cq.Order > 0 ? cq.Order : index + 1,
+                    Label           = cq.Label,
+                    IsRequired      = cq.IsRequired,
+                    CreatedAt       = DateTime.UtcNow,
+                    Enable          = true,
+                })
+                .OrderBy(cq => cq.Order)
+                .ToList();
+
+            var created = await _repo.Campaign.Create(campaign);
             await _realtimeService.BroadcastDataChangedAsync("campaign", "created", created.CompanyId, created.Id, created.CreatedById);
             return Ok(created);
         }
@@ -553,6 +652,11 @@ namespace api.Controllers
             var campaign = await _repo.Campaign.Get(id);
             if (campaign == null) return NotFound();
             if (campaign.CompanyId != user.CompanyId) return Forbid();
+
+            var activeQuestionnaireCount = await _db.CampaignQuestionnaires
+                .CountAsync(x => x.CampaignId == id && x.Enable);
+            if (activeQuestionnaireCount <= 1)
+                return BadRequest("Campaign must contain at least one questionnaire.");
 
             var removed = await _repo.Campaign.RemoveQuestionnaire(id, questionnaireId);
             if (!removed) return NotFound("Questionnaire not found in this campaign.");

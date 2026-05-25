@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\AiModelController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;

@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\admin-company\Dashboard.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="space-y-7">
 
     <!-- ── Header ─────────────────────────────────────────────────────────── -->
@@ -72,7 +73,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6">
       <AppAreaChart
         :data="liveStats?.attemptTrend ?? []"
-        title="Activite des tentatives"
+        :title="t('dashboardCharts.attemptActivity')"
         :subtitle="selectedThemeName ?? undefined"
         :color="activeColor"
         :height="280"
@@ -82,7 +83,7 @@
 
       <AppPieChart
         :data="passFailPieData"
-        title="Resultats des tests"
+        :title="t('dashboardCharts.testResults')"
         :subtitle="selectedThemeName ?? undefined"
         :size="180"
         cutout="65%"
@@ -97,7 +98,7 @@
       <div class="lg:col-span-4">
         <AppPieChart
           :data="rolePieData"
-          title="Repartition de l'equipe"
+          :title="t('dashboardCharts.teamDistribution')"
           :size="160" 
           cutout="65%"
           :show-total="true"
@@ -109,7 +110,7 @@
       <div class="lg:col-span-8">
         <CreatorActivityBarChart
           :data="creatorActivityChartData"
-          title="Creations par utilisateur"
+          :title="t('dashboardCharts.creationsByUser')"
           :subtitle="creatorActivityContext"
           :height="320"
           class="!rounded-3xl shadow-sm"
@@ -118,7 +119,7 @@
             <div class="flex gap-2">
               <Select :model-value="creatorRoleFilter" @update:model-value="setCreatorRoleFilter">
                 <SelectTrigger class="h-8 min-w-[120px] rounded-xl border-border bg-background px-3 text-[10px] font-bold text-slate-800 shadow-none">
-                  <SelectValue placeholder="Role" />
+                  <SelectValue :placeholder="t('analytics.usersTab.role')" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="option in creatorRoleOptions" :key="option.value" :value="option.value" class="text-xs font-semibold">
@@ -128,7 +129,7 @@
               </Select>
               <Select :model-value="creatorPeriodFilter" @update:model-value="setCreatorPeriodFilter">
                 <SelectTrigger class="h-8 min-w-[120px] rounded-xl border-border bg-background px-3 text-[10px] font-bold text-slate-800 shadow-none">
-                  <SelectValue placeholder="Periode" />
+                  <SelectValue :placeholder="t('common.period')" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="option in creatorPeriodOptions" :key="option.value" :value="option.value" class="text-xs font-semibold">
@@ -148,7 +149,7 @@
       <div class="rounded-3xl border border-border bg-card p-6 shadow-sm flex flex-col justify-center h-full">
         <div class="flex items-center justify-between mb-6">
           <div>
-            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">Statut des tentatives</p>
+            <p class="text-sm font-semibold tracking-tight text-foreground leading-none">{{ t('dashboardCharts.attemptsByStatus') }}</p>
             <p v-if="selectedThemeName" class="text-[11px] font-medium text-muted-foreground mt-1.5">{{ selectedThemeName }}</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-primary/8 flex items-center justify-center shrink-0">
@@ -188,7 +189,7 @@
           <BarChart3 class="w-8 h-8" :class="activeThemeStyle!.text" />
         </div>
         <div>
-          <p class="text-sm font-semibold tracking-tight mb-2" :class="activeThemeStyle!.text">Score moyen des tests</p>
+          <p class="text-sm font-semibold tracking-tight mb-2" :class="activeThemeStyle!.text">{{ t('dashboardCharts.averageScore') }}</p>
           <div class="flex items-baseline gap-1">
             <span class="text-5xl font-black tabular-nums tracking-tight" :class="activeThemeStyle!.text">
               {{ statsLoading ? '···' : filteredAvgScore }}
@@ -206,6 +207,7 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useLocale } from '@/composables/useLocale'
 import { useRealtimeRefresh } from '@/composables/useRealtimeRefresh'
@@ -399,12 +401,12 @@ const kpiCards = computed(() => [
     badge:     null as string | null,
   },
   {
-    label:     'Online Users',
+    label:     t('dashboardCharts.onlineUsers'),
     value:     liveStats.value?.onlineUsersCount ?? 0,
     icon:      Zap,
     iconBg:    'bg-indigo-100 dark:bg-indigo-900/30',
     iconColor: 'text-indigo-600 dark:text-indigo-400',
-    badge:     'Live' as string | null,
+    badge:     t('common.live') as string | null,
   },
 ])
 
@@ -418,7 +420,7 @@ const creatorRoleLabels: Record<string, string> = {
 const creatorActivityContext = computed(() => {
   const roleLabel = creatorRoleLabels[creatorRoleFilter.value] ?? creatorRoleLabels.all
   const periodLabel = creatorPeriodOptions.find(option => option.value === creatorPeriodFilter.value)?.label
-    ?? 'Toute la periode'
+    ?? t('common.all')
 
   if (creatorRoleFilter.value === 'all' && creatorPeriodFilter.value === 'all') return undefined
   return `${roleLabel} - ${periodLabel}`
@@ -453,8 +455,8 @@ const passFailPieData = computed(() => {
   const failed = totalInvited - passed
   
   return [
-    { label: 'Passed', value: passed, color: '#10b981' },
-    { label: 'Failed', value: failed, color: '#f43f5e' },
+    { label: t('testResult.passedBadge'), value: passed, color: '#10b981' },
+    { label: t('testResult.failedBadge'), value: failed, color: '#f43f5e' },
   ]
 })
 
@@ -483,10 +485,10 @@ const filteredAttemptStatusItems = computed(() => {
   // If no theme selected, show global
   if (selectedThemeId.value === null) {
     return [
-      { label: 'Submitted', count: c.submitted, pct: Math.round(c.submitted / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
-      { label: 'In Progress', count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500', bar: 'bg-sky-500' },
-      { label: 'Timed Out', count: c.timedOut, pct: Math.round(c.timedOut / total * 100), dot: 'bg-amber-400', bar: 'bg-amber-400' },
-      { label: 'Abandoned', count: c.abandoned, pct: Math.round(c.abandoned / total * 100), dot: 'bg-red-400', bar: 'bg-red-400' },
+      { label: t('attempt.status.submitted'), count: c.submitted, pct: Math.round(c.submitted / total * 100), dot: 'bg-emerald-500', bar: 'bg-emerald-500' },
+      { label: t('attempt.status.inProgress'), count: c.inProgress, pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500', bar: 'bg-sky-500' },
+      { label: t('attempt.status.timedOut'), count: c.timedOut, pct: Math.round(c.timedOut / total * 100), dot: 'bg-amber-400', bar: 'bg-amber-400' },
+      { label: t('attempt.status.abandoned'), count: c.abandoned, pct: Math.round(c.abandoned / total * 100), dot: 'bg-red-400', bar: 'bg-red-400' },
     ]
   }
   
@@ -495,7 +497,7 @@ const filteredAttemptStatusItems = computed(() => {
   const ratio = themeTotal / total
   
   return [
-    { label: 'In Progress', count: Math.round(c.inProgress * ratio), pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
+    { label: t('attempt.status.inProgress'), count: Math.round(c.inProgress * ratio), pct: Math.round(c.inProgress / total * 100), dot: 'bg-sky-500',     bar: 'bg-sky-500' },
      ]
 })
 

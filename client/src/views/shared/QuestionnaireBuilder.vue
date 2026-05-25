@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\shared\QuestionnaireBuilder.vue. Le template decrit l'ecran affiche par la route. -->
   <!-- ── Wrapper: split layout when AI panel is open ─────────────────── -->
   <div class="flex gap-6 pb-10" :class="aiPanelOpen ? 'items-start' : 'flex-col space-y-6'">
 
@@ -105,8 +106,8 @@
           <Target class="w-4 h-4 text-primary" />
         </div>
         <div>
-          <div class="text-xl  text-slate-800">{{ questionnaire?.passingScorePercent ?? 60 }}%</div>
-          <div class="text-xs text-muted-foreground">{{ t('questionnaireBuilder.statPassThreshold') }}</div>
+          <div class="text-xl  text-slate-800">{{ mandatoryQuestionsCount }}</div>
+          <div class="text-xs text-muted-foreground">{{ t('questionnaireBuilder.statMandatoryQuestions') }}</div>
         </div>
       </div>
     </div>
@@ -121,10 +122,6 @@
       >
         <component :is="stat.icon" class="w-3.5 h-3.5" />
         {{ stat.count }} × {{ stat.label }}
-      </span>
-      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-muted/30 text-xs font-semibold text-muted-foreground">
-        <Shuffle class="w-3.5 h-3.5" />
-        {{ questionnaire?.randomizeQuestions ? t('questionnaireBuilder.randomized') : t('questionnaireBuilder.fixedOrder') }}
       </span>
     </div>
 
@@ -539,6 +536,8 @@
 
   </div><!-- end flex wrapper -->
 
+  <!-- creation un qustion manuelement -->
+
   <!-- ── Question Form Sheet ──────────────────────────────────────── -->
   <QuestionFormSheet
     v-model:open="isFormOpen"
@@ -547,24 +546,26 @@
     @saved="onQuestionSaved"
   />
 
-  <!-- ── AI Theme Picker Dialog ───────────────────────────────────── -->
+  <!-- ── AI theme Picker Dialog ───────────────────────────────────── -->
   <Dialog v-model:open="aiThemePickerOpen">
     <DialogContent class="sm:max-w-xs p-0 gap-0 overflow-hidden">
       <DialogHeader class="px-5 pt-5 pb-3 border-b border-border">
         <DialogTitle class="text-base font-bold">{{ t('questionnaireBuilder.aiTheme') }}</DialogTitle>
       </DialogHeader>
       <div class="p-3 max-h-72 overflow-y-auto space-y-0.5">
-        <!-- None -->
+
+        //sélection des themes
         <button
           type="button"
           class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors"
           :class="!aiSelectedThemeId ? 'bg-primary/10 text-primary font-semibold' : 'text-muted-foreground hover:bg-muted/50'"
-          @click="selectAiTheme(null)"
+          @click="selectAiTheme(null)"    
         >
           <X class="w-3.5 h-3.5 shrink-0" />
           {{ t('questionnaireBuilder.aiThemeAll') }}
         </button>
 
+        //bsh les themes yodherou mnadhmin 
         <template v-for="th in topicStore.themes" :key="th.id">
           <!-- Root with no children -->
           <button
@@ -666,6 +667,7 @@
 </style>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import EmptyData from '@/components/common/EmptyData.vue'
@@ -683,9 +685,6 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
 import { Checkbox } from '@/components/ui/checkbox'
-import {
-  Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { useTopicStore } from '@/store/topicStore'
 import { useAuthStore } from '@/store/authStore'
 import { useLocale } from '@/composables/useLocale'
@@ -700,7 +699,7 @@ import {
 } from '@/utils/api'
 import {
   ArrowLeft, Plus, Send, List, Star, Clock, Target,
-  CircleDot, CheckSquare, ToggleLeft, Shuffle, CircleAlert,
+  CircleDot, CheckSquare, ToggleLeft, CircleAlert,
   Info, FileQuestion, Sparkles, X, FileText,
   Loader2, CheckCircle, AlertTriangle, ChevronUp, ChevronDown, ChevronRight,
   Folder, FolderOpen,
@@ -715,7 +714,7 @@ const { t, locale } = useLocale()
 const topicStore = useTopicStore()
 const authStore  = useAuthStore()
 
-// ── Theme options for QuestionFormSheet ───────────────────────────────────
+// ── Organisation des Theme options for QuestionFormSheet ───────────────────────────────────
 const themeOptions = computed(() =>
   topicStore.themes.flatMap(th => [
     { id: th.id, name: th.name },
@@ -780,6 +779,10 @@ const estimatedMinutes = computed(() => {
   }, 0)
   return Math.ceil(totalSec / 60)
 })
+
+const mandatoryQuestionsCount = computed(() =>
+  sortedQuestions.value.filter(qq => qq.isMandatory).length
+)
 
 const typeStats = computed(() => {
   const counts: Record<string, number> = {}
@@ -1127,7 +1130,7 @@ async function addSelectedAiQuestions() {
       })
     }
     nextOrder++
-  }
+b  }
 
   // Remove added questions from AI panel
   aiGeneratedQuestions.value = aiGeneratedQuestions.value.filter((_, i) => !aiSelectedIds.value.has(i))

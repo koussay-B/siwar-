@@ -1,4 +1,5 @@
 <template>
+  <!-- Vue de page: .\client\src\views\error\NotFound.vue. Le template decrit l'ecran affiche par la route. -->
   <div class="min-h-[80vh] flex flex-col items-center justify-center text-center space-y-6">
     <div class="relative">
       <h1 class="text-[12rem] font-black text-primary/10 leading-none select-none">404</h1>
@@ -16,5 +17,6 @@
 </template>
 
 <script setup lang="ts">
+// Script setup de la vue: declare l'etat reactif, les computed et les actions utilisees par le template.
 import { Button } from '@/components/ui/button';
 </script>

@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Helper\PagingParams.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 namespace api.Helper;
 
 public class PagingParams

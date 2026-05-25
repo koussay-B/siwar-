@@ -1,3 +1,6 @@
+// Fichier backend: .\api\Controllers\ThemeController.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System.Threading.Tasks;
 using api.data.Entities;
 using api.data.Repositories;
@@ -13,7 +16,7 @@ namespace api.Controllers
         private readonly IRepositoryWrapper _repo = repo;
 
         [HttpGet("roots")]
-        [Authorize(Roles = "Admin,CompanyAdmin,Formateur")]
+        [Authorize(Roles = "CompanyAdmin")]
         public async Task<IActionResult> GetRootThemes()
         {
             var user = await _repo.UserManager.GetUserAsync(User);
@@ -24,7 +27,7 @@ namespace api.Controllers
         }
 
         [HttpGet("{id}/children")]
-        [Authorize(Roles = "Admin,CompanyAdmin,Formateur")]
+        [Authorize(Roles = "CompanyAdmin")]
         public async Task<IActionResult> GetChildren(int id)
         {
             var user = await _repo.UserManager.GetUserAsync(User);
@@ -39,7 +42,7 @@ namespace api.Controllers
         }
 
         [HttpGet("{id}")]
-        [Authorize(Roles = "Admin,CompanyAdmin,Formateur")]
+        [Authorize(Roles = "CompanyAdmin")]
         public async Task<IActionResult> GetTheme(int id)
         {
             var user = await _repo.UserManager.GetUserAsync(User);
@@ -64,7 +67,7 @@ namespace api.Controllers
                 var parent = await _repo.Theme.Get(themeIn.ParentId.Value);
                 if (parent == null) return BadRequest("Parent theme not found");
                 if (parent.CompanyId != user.CompanyId) return Forbid();
-            }
+             }
 
             if (user.CompanyId == null) return Unauthorized();
             themeIn.CompanyId = (int)user.CompanyId;

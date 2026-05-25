@@ -1,3 +1,5 @@
+// Barrel des helpers de store.
+// Il centralise les exports pour importer depuis './core' si besoin.
 export type { AsyncState, PaginationMeta, PaginatedData, PaginatedState } from './asyncState'
 export type { PagedParams, FetchResult, PaginatedResource } from './usePaginatedResource'
 export type { SingleFetchResult } from './useSingleResource'

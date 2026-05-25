@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Entities\CandidateAttempt.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;

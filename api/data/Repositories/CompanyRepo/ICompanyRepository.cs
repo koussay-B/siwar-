@@ -1,3 +1,6 @@
+// Fichier backend: .\api\data\Repositories\CompanyRepo\ICompanyRepository.cs
+// Commentaire pedagogique: ce fichier fait partie de l'API ASP.NET Core.
+
 using api.data.Entities;
 using api.Helper;
 
