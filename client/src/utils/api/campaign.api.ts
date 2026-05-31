@@ -87,6 +87,9 @@ export async function getCampaignCandidatesApi(campaignId: number) {
   } catch (err) {
     return { data: undefined, error: extractError(err, 'Failed to fetch candidates') }
   }
+
+
+
 }
 
 /**

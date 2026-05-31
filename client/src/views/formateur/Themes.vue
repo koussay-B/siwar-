@@ -38,7 +38,7 @@
         class="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/85 transition-colors shrink-0"
         @click="openCreate"
       >
-        <Plus class="w-4 h-4" /> {{ t('formateur.themes.addTheme') }}
+        <Plus class="w-4 h-4" /> {{ t('formateur.themes.addTheme') }} 
       </button>
     </div>
 

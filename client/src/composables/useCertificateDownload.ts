@@ -188,7 +188,7 @@ export function useCertificateDownload() {
     wrapper.innerHTML = buildCertificateHTML(cert)
     document.body.appendChild(wrapper)
 
-    // html2canvas peut mal supporter certains tokens CSS modernes comme oklch().
+    // html2canvas 
     // On retire temporairement les styles globaux pendant la capture PDF, puis
     // on les restaure dans le finally.
     type Stashed = { parent: ParentNode; node: Element; before: ChildNode | null }
@@ -203,6 +203,7 @@ export function useCertificateDownload() {
     })
 
     try {
+      //html2Pdf
       // Import dynamique: la librairie lourde est chargee seulement au besoin.
       const html2pdf = (await import('html2pdf.js')).default
 

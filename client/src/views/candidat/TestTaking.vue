@@ -410,11 +410,11 @@ const timerClass = computed(() => {
   return 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400 animate-pulse'
 })
 
-// ── Anti-cheat ───────────────────────────────────────────────────────────────
+// ── Anti-cheat : State-Driven Security Enforcement───────────────────────────────────────────────────────────────
 const tabWarnings = ref(0)
 
-// Debounce: visibilitychange + window blur both fire on a tab switch → count only once per 500ms
-let tabSwitchFiredAt = 0
+// Debounce: visibilitychange + window blur 
+let tabSwitchFiredAt = 0 //Timestamp : y9ayed lwa9t eli tsir fih cheat
 
 function stopAllTimers() {
   if (timerInterval) { clearInterval(timerInterval); timerInterval = null }
@@ -424,7 +424,7 @@ function stopAllTimers() {
 
 async function recordTabSwitch() {
   const now = Date.now()
-  if (now - tabSwitchFiredAt < 500) return   // same event pair — skip duplicate
+  if (now - tabSwitchFiredAt < 500) return   //  skip duplicate
   tabSwitchFiredAt = now
   tabWarnings.value++
 
@@ -464,7 +464,6 @@ async function recordTabSwitch() {
     router.push({ name: 'CandidatTestResult', params: { id: attemptId.value } })
   }
 }
-
 function handleVisibilityChange() {
   if (document.visibilityState === 'hidden') recordTabSwitch()
 }
@@ -480,7 +479,7 @@ function handleBeforeUnload(e: BeforeUnloadEvent) {
 
 function setupAntiCheat() {
   document.addEventListener('visibilitychange', handleVisibilityChange)
-  window.addEventListener('blur', handleWindowBlur)
+  window.addEventListener('blur', handleWindowBlur)// detection par clics(focus)
   window.addEventListener('beforeunload', handleBeforeUnload)
   window.addEventListener('pagehide', handlePageHide)
 }

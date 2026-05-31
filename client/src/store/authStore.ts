@@ -52,10 +52,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   /**
    * Connecte l'utilisateur.
-   *
    * Le store appelle loginApi, valide le resultat, puis synchronise l'etat
    * reactive et localStorage.
-   */
+  */
+
   async function login(credentials: { username: string; password: string }) {
     state.loading = true
     state.error = null

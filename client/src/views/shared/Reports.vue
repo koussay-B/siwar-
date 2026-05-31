@@ -359,6 +359,7 @@ import type { CompanyStats, FormateurStats } from '@/utils/api'
 import type { DataChangedEvent } from '@/store/notificationStore'
 import type { CampaignItem, CampaignReportAttempt, CampaignReportData, Company } from '@/utils/models'
 
+//TypeScript Advanced Typing : PDFsلإدارة سياق الطباعة وتوليد الـ 
 type DownloadTarget = 'company' | `campaign-${number}` | null
 
 type CompanyPrintableSection = {
@@ -423,6 +424,7 @@ const activeCampaignReport = computed(() => {
   return campaignId ? campaignReports.value[campaignId] ?? null : null
 })
 
+//recuprer les données de la campagne sélectionnées 
 const activeCampaignSummaryCards = computed(() => {
   const campaign = activeCampaign.value
   if (!campaign) return []
@@ -435,6 +437,7 @@ const activeCampaignSummaryCards = computed(() => {
   ]
 })
 
+//Top 3 candidats 
 const campaignLeaders = computed(() => {
   return [...(activeCampaignReport.value?.attempts ?? [])]
     .filter(a => a.hasSubmission)
@@ -442,6 +445,7 @@ const campaignLeaders = computed(() => {
     .slice(0, 3)
 })
 
+//les données de l'entreprise 
 const companyInfoItems = computed(() => [
   { label: t('reports.companyName'),    value: company.value?.name    || t('common.noData') },
   { label: t('reports.companyEmail'),   value: company.value?.email   || t('common.noData') },
@@ -451,6 +455,7 @@ const companyInfoItems = computed(() => [
   { label: t('reports.generatedOn'),    value: formatDateTime(new Date().toISOString()) },
 ])
 
+//les données de la campagne sélectionnées 
 const campaignInfoItems = computed(() => {
   if (!activeCampaign.value) return []
 
@@ -464,8 +469,10 @@ const campaignInfoItems = computed(() => {
   ]
 })
 
+//Lifecycle Hook : chargement initial + abonnement au rafraîchissement temps réel
 onMounted(loadData)
 
+//le chargement initial de la page et la mise à jour automatique quand les données changent.
 useRealtimeRefresh(
   async (event: DataChangedEvent | null) => {
     await refreshDynamicData(event)
@@ -528,6 +535,7 @@ async function refreshDynamicData(event: DataChangedEvent | null) {
   }
 }
 
+// garantir que le rapport détaillé d’une campagne est disponible.
 async function ensureCampaignReport(campaign: CampaignItem) {
   const existing = campaignReports.value[campaign.id]
   if (existing) return existing
@@ -572,7 +580,7 @@ function formatDate(value: string) {
 function formatDateTime(value: string) {
   return new Date(value).toLocaleString()
 }
-
+//transforme un nombre en pourcentage 
 function formatPercent(value: number) {
   return `${Number(value ?? 0).toFixed(1)}%`
 }
@@ -583,11 +591,12 @@ function antiCheatLabel(attempt: CampaignReportAttempt) {
   if (attempt.blockedByTabSwitch) return t('reports.blockedByTabSwitchWithCount', { count })
   return t('reports.tabSwitchCount', { count })
 }
-
+//nombre de tentative
 function attemptsCountLabel(count: number) {
   return t(count === 1 ? 'reports.attemptSingular' : 'reports.attemptPlural', { count })
 }
 
+//prepare le rapport d'entreprise
 async function getCompanyPrintableSections() {
   const reports = await Promise.all(
     visibleCampaigns.value.map(async (campaign) => ({

@@ -1321,6 +1321,7 @@ function candidateStatusBadge(s: CampaignCandidateStatus) {
   return m[s] ?? 'bg-muted text-muted-foreground'
 }
 
+// el 7arfin lawlin bsh ya3lhom fi avatar 
 function candidateInitials(name: string) {
   return name.split(' ').filter(Boolean).map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?'
 }
